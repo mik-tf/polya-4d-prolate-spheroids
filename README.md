@@ -58,4 +58,6 @@ Claude (Anthropic) and Gemini (Google) were used in December 2026, under the aut
 - Manuscripts and figures: CC BY 4.0 (`LICENSE-paper.md`).
 - Code and Lean development: MIT (`LICENSE`).
 
-Version 1.0, 2026-12-11.
+Version 1.0.1, 2026-12-11.
+
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25105974.svg)](https://doi.org/10.5281/zenodo.25105974)

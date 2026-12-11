@@ -24,7 +24,7 @@ Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
 
 **Keywords.** Pólya's conjecture; Dirichlet Laplacian; Weyl law; prolate spheroid; spheroidal wave functions; Airy functions; Liouville transformation; Olver error bounds; interval arithmetic; computer assisted proof.
 
-*Version 1.0, 2026-12-11. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
+*Version 1.0.1, 2026-12-11. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
 
 ```{=latex}
 \renewcommand{\thetheorem}{M}
@@ -683,7 +683,7 @@ Pólya conjectured $N(\lambda)\le W(\lambda)$ for every bounded domain [Pol54] a
 
 # Code and data {#sec.code .unnumbered}
 
-The code and data are archived at https://github.com/mik-tf/polya-4d-prolate-spheroids; the archived DOI is added in version 1.0.1. The code is MIT licensed and the paper CC BY 4.0.
+The code and data are archived at https://github.com/mik-tf/polya-4d-prolate-spheroids (DOI: 10.5281/zenodo.25105974). The code is MIT licensed and the paper CC BY 4.0.
 
 # Acknowledgements {#sec.ack .unnumbered}
 
