@@ -1,0 +1,6 @@
+name = "polya_4d_prolate"
+version = "0.1.0"
+defaultTargets = ["Polya4D"]
+
+[[lean_lib]]
+name = "Polya4D"

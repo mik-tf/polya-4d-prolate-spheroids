@@ -1,0 +1,22 @@
+{
+  "certificate": "polya_4d_lemma35_windows_cert",
+  "arithmetic": "C99 double, directed rounding, outward intervals, libm only for candidate roots",
+  "A_grid_points": 30,
+  "A_max_rate_ratio_lo_u_gt_n2": "0.999999999999998", "A_max_rate_ratio_lo_u_gt_n2_hex": "0x1.ffffffffffff4p-1",
+  "A_min_one_minus_ratio_lb_u_gt_n2": "0.000000000000000", "A_min_one_minus_ratio_lb_u_gt_n2_hex": "0x1.cd2aa1c7aee64p-54",
+  "A_equality_u_eq_n2_encloses_1": true,
+  "B_slack_identity_points": 75,
+  "B_D_bounds_min_gap_lb": "0.000000000100028", "B_D_bounds_min_gap_lb_hex": "0x1.b7eep-34",
+  "B_F1_numerator_max_ub": "-0.000001500666874", "B_F1_numerator_max_ub_hex": "-0x1.92d50ad7p-20",
+  "B_F2_decreasing_grid_0_to_20": true,
+  "B_robin_numerator_identity": true,
+  "C_U2_identity_grid": true,
+  "C_curvature_constants": true,
+  "D_E_1_8_ub": "0.798406707895031", "D_E_1_8_ub_hex": "0x1.98c8c396a1e29p-1",
+  "D_E_1_3_ub": "0.823232697788123", "D_E_1_3_ub_hex": "0x1.a57ec193fee4ap-1",
+  "D_R0_1_8_lb": "1.809724644381199", "D_R0_1_8_lb_hex": "0x1.cf4a1d4261ea4p+0",
+  "D_R0_1_3_lb": "1.479156078994349", "D_R0_1_3_lb_hex": "0x1.7aa9f908f5d7cp+0",
+  "E_a_min_t_le_1_8_lb": "1.928354496374184", "E_a_min_t_le_1_8_lb_hex": "0x1.eda8a3e9058c5p+0",
+  "E_a_min_t_le_1_3_lb": "1.517570964165007", "E_a_min_t_le_1_3_lb_hex": "0x1.847f87dc72a92p+0",
+  "PASS": true
+}

@@ -1,0 +1,2 @@
+polya_4d_tv_cert 0x0p+0 0x1.47ae147ae147bp-6
+0x1.f4c1c4547033fp+0 0x1.7c3b11256c77ap-1 0x1.5ef3e0d88ed5bp+2 814

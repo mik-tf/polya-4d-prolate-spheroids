@@ -1,0 +1,466 @@
+d=4: P0 floor lam < 20.3615 for all rho
+  covered lam ceiling by rho band (P0 u P1 u P2 u P4, rigorous):
+    rho in (0.000, 0.020]  lam <= 21213.20
+    rho in (0.020, 0.029]  lam <= 11326.76
+    rho in (0.029, 0.030]  lam <= 11326.76
+    rho in (0.030, 0.030]  lam <= 7744.00
+    rho in (0.030, 0.040]  lam <= 7921.00
+    rho in (0.040, 0.050]  lam <= 6889.00
+    rho in (0.050, 0.050]  lam <= 6241.00
+    rho in (0.050, 0.060]  lam <= 6241.00
+    rho in (0.060, 0.070]  lam <= 5929.00
+    rho in (0.070, 0.070]  lam <= 5625.00
+    rho in (0.070, 0.080]  lam <= 5625.00
+    rho in (0.080, 0.090]  lam <= 5329.00
+    rho in (0.090, 0.100]  lam <= 5041.00
+    rho in (0.100, 0.100]  lam <= 5000.00
+    rho in (0.100, 0.150]  lam <= 5000.00
+    rho in (0.150, 0.200]  lam <= 5000.00
+    rho in (0.200, 0.200]  lam <= 18769.00
+    rho in (0.200, 0.210]  lam <= 18769.00
+    rho in (0.210, 0.220]  lam <= 18769.00
+    rho in (0.220, 0.230]  lam <= 18769.00
+    rho in (0.230, 0.240]  lam <= 18769.00
+    rho in (0.240, 0.250]  lam <= 18769.00
+    rho in (0.250, 0.260]  lam <= 14161.00
+    rho in (0.260, 0.270]  lam <= 14161.00
+    rho in (0.270, 0.280]  lam <= 14161.00
+    rho in (0.280, 0.290]  lam <= 14161.00
+    rho in (0.290, 0.300]  lam <= 14161.00
+    rho in (0.300, 0.310]  lam <= 12100.00
+    rho in (0.310, 0.320]  lam <= 12100.00
+    rho in (0.320, 0.330]  lam <= 12100.00
+    rho in (0.330, 0.340]  lam <= 12100.00
+    rho in (0.340, 0.350]  lam <= 12100.00
+    rho in (0.350, 0.360]  lam <= 10816.00
+    rho in (0.360, 0.370]  lam <= 10816.00
+    rho in (0.370, 0.380]  lam <= 10816.00
+    rho in (0.380, 0.390]  lam <= 10816.00
+    rho in (0.390, 0.400]  lam <= 10816.00
+    rho in (0.400, 0.410]  lam <= 10000.00
+    rho in (0.410, 0.420]  lam <= 10000.00
+    rho in (0.420, 0.430]  lam <= 10000.00
+    rho in (0.430, 0.440]  lam <= 10000.00
+    rho in (0.440, 0.450]  lam <= 10000.00
+    rho in (0.450, 0.460]  lam <= 9604.00
+    rho in (0.460, 0.470]  lam <= 9604.00
+    rho in (0.470, 0.480]  lam <= 9604.00
+    rho in (0.480, 0.490]  lam <= 9604.00
+    rho in (0.490, 0.500]  lam <= 9604.00
+    rho in (0.500, 0.510]  lam <= 9216.00
+    rho in (0.510, 0.520]  lam <= 9216.00
+    rho in (0.520, 0.530]  lam <= 9216.00
+    rho in (0.530, 0.540]  lam <= 9216.00
+    rho in (0.540, 0.550]  lam <= 9216.00
+    rho in (0.550, 0.560]  lam <= 9216.00
+    rho in (0.560, 0.570]  lam <= 9216.00
+    rho in (0.570, 0.580]  lam <= 9216.00
+    rho in (0.580, 0.590]  lam <= 9216.00
+    rho in (0.590, 0.600]  lam <= 9216.00
+    rho in (0.600, 0.610]  lam <= 9216.00
+    rho in (0.610, 0.620]  lam <= 9216.00
+    rho in (0.620, 0.630]  lam <= 9216.00
+    rho in (0.630, 0.640]  lam <= 9216.00
+    rho in (0.640, 0.650]  lam <= 9216.00
+    rho in (0.650, 0.660]  lam <= 9216.00
+    rho in (0.660, 0.670]  lam <= 9216.00
+    rho in (0.670, 0.680]  lam <= 9216.00
+    rho in (0.680, 0.690]  lam <= 9216.00
+    rho in (0.690, 0.700]  lam <= 9216.00
+    rho in (0.700, 0.700]  lam <= 9216.00
+    rho in (0.700, 0.710]  lam <= 9409.00
+    rho in (0.710, 0.720]  lam <= 9409.00
+    rho in (0.720, 0.730]  lam <= 9409.00
+    rho in (0.730, 0.740]  lam <= 9409.00
+    rho in (0.740, 0.750]  lam <= 9409.00
+    rho in (0.750, 0.760]  lam <= 9604.00
+    rho in (0.760, 0.770]  lam <= 9604.00
+    rho in (0.770, 0.780]  lam <= 9604.00
+    rho in (0.780, 0.790]  lam <= 9604.00
+    rho in (0.790, 0.800]  lam <= 9604.00
+    rho in (0.800, 0.800]  lam <= 9801.00
+    rho in (0.800, 0.810]  lam <= 9801.00
+    rho in (0.810, 0.820]  lam <= 9801.00
+    rho in (0.820, 0.830]  lam <= 9801.00
+    rho in (0.830, 0.840]  lam <= 9801.00
+    rho in (0.840, 0.850]  lam <= 9801.00
+    rho in (0.850, 0.850]  lam <= 9801.00
+    rho in (0.850, 0.860]  lam <= 10000.00
+    rho in (0.860, 0.870]  lam <= 10000.00
+    rho in (0.870, 0.880]  lam <= 10000.00
+    rho in (0.880, 0.890]  lam <= 10000.00
+    rho in (0.890, 0.900]  lam <= 10000.00
+    rho in (0.900, 0.900]  lam <= 9604.00
+    rho in (0.900, 0.910]  lam <= 9604.00
+    rho in (0.910, 0.920]  lam <= 9604.00
+    rho in (0.920, 0.930]  lam <= 9604.00
+    rho in (0.930, 0.930]  lam <= 9604.00
+    rho in (0.930, 0.940]  lam <= 9604.00
+    rho in (0.940, 0.950]  lam <= 8649.00
+    rho in (0.950, 0.950]  lam <= 8649.00
+    rho in (0.950, 0.960]  lam <= 8649.00
+    rho in (0.960, 0.960]  lam <= 8649.00
+    rho in (0.960, 0.970]  lam <= 8649.00
+    rho in (0.970, 0.970]  lam <= 8649.00
+    rho in (0.970, 0.980]  lam <= 8649.00
+    rho in (0.980, 0.980]  lam <= 8649.00
+    rho in (0.980, 0.990]  lam <= 8464.00
+    rho in (0.990, 0.990]  lam <= 24566.66
+    rho in (0.990, 0.995]  lam <= 24566.66
+    rho in (0.995, 0.999]  lam <= 101562.71
+    rho in (0.999, 1.000]  lam <= 159760.06
+  m=0 row: U_0(X) <= X^2/8 + X/4, hence N_0(lam;E) <= a^2 lam/8 + a sqrt(lam)/4
+  P3 (CONDITIONAL, not counted) HF range rho in (0.02, 1.0); lam a grid must reach per band:
+    rho in (0.000, 0.020]  outside HF range
+    rho in (0.020, 0.029]  needs grid 11327 -> 39204
+    rho in (0.029, 0.030]  needs grid 11327 -> 26244
+    rho in (0.030, 0.030]  needs grid 7744 -> 26244
+    rho in (0.030, 0.040]  needs grid 7921 -> 51984
+    rho in (0.040, 0.050]  needs grid 6889 -> 27556
+    rho in (0.050, 0.050]  needs grid 6241 -> 19044
+    rho in (0.050, 0.060]  needs grid 6241 -> 19044
+    rho in (0.060, 0.070]  needs grid 5929 -> 36481
+    rho in (0.070, 0.070]  needs grid 5625 -> 36481
+    rho in (0.070, 0.080]  needs grid 5625 -> 36481
+    rho in (0.080, 0.090]  needs grid 5329 -> 19881
+    rho in (0.090, 0.100]  needs grid 5041 -> 19881
+    rho in (0.100, 0.100]  needs grid 5000 -> 14161
+    rho in (0.100, 0.150]  needs grid 5000 -> 17161
+    rho in (0.150, 0.200]  needs grid 5000 -> 24964
+    rho in (0.200, 0.200]  closed if P3 holds
+    rho in (0.200, 0.210]  closed if P3 holds
+    rho in (0.210, 0.220]  closed if P3 holds
+    rho in (0.220, 0.230]  closed if P3 holds
+    rho in (0.230, 0.240]  closed if P3 holds
+    rho in (0.240, 0.250]  closed if P3 holds
+    rho in (0.250, 0.260]  closed if P3 holds
+    rho in (0.260, 0.270]  closed if P3 holds
+    rho in (0.270, 0.280]  closed if P3 holds
+    rho in (0.280, 0.290]  closed if P3 holds
+    rho in (0.290, 0.300]  closed if P3 holds
+    rho in (0.300, 0.310]  closed if P3 holds
+    rho in (0.310, 0.320]  closed if P3 holds
+    rho in (0.320, 0.330]  closed if P3 holds
+    rho in (0.330, 0.340]  closed if P3 holds
+    rho in (0.340, 0.350]  closed if P3 holds
+    rho in (0.350, 0.360]  closed if P3 holds
+    rho in (0.360, 0.370]  closed if P3 holds
+    rho in (0.370, 0.380]  closed if P3 holds
+    rho in (0.380, 0.390]  closed if P3 holds
+    rho in (0.390, 0.400]  closed if P3 holds
+    rho in (0.400, 0.410]  closed if P3 holds
+    rho in (0.410, 0.420]  closed if P3 holds
+    rho in (0.420, 0.430]  closed if P3 holds
+    rho in (0.430, 0.440]  closed if P3 holds
+    rho in (0.440, 0.450]  closed if P3 holds
+    rho in (0.450, 0.460]  closed if P3 holds
+    rho in (0.460, 0.470]  closed if P3 holds
+    rho in (0.470, 0.480]  closed if P3 holds
+    rho in (0.480, 0.490]  closed if P3 holds
+    rho in (0.490, 0.500]  closed if P3 holds
+    rho in (0.500, 0.510]  closed if P3 holds
+    rho in (0.510, 0.520]  closed if P3 holds
+    rho in (0.520, 0.530]  closed if P3 holds
+    rho in (0.530, 0.540]  closed if P3 holds
+    rho in (0.540, 0.550]  closed if P3 holds
+    rho in (0.550, 0.560]  closed if P3 holds
+    rho in (0.560, 0.570]  closed if P3 holds
+    rho in (0.570, 0.580]  closed if P3 holds
+    rho in (0.580, 0.590]  closed if P3 holds
+    rho in (0.590, 0.600]  closed if P3 holds
+    rho in (0.600, 0.610]  closed if P3 holds
+    rho in (0.610, 0.620]  closed if P3 holds
+    rho in (0.620, 0.630]  closed if P3 holds
+    rho in (0.630, 0.640]  closed if P3 holds
+    rho in (0.640, 0.650]  closed if P3 holds
+    rho in (0.650, 0.660]  closed if P3 holds
+    rho in (0.660, 0.670]  closed if P3 holds
+    rho in (0.670, 0.680]  closed if P3 holds
+    rho in (0.680, 0.690]  closed if P3 holds
+    rho in (0.690, 0.700]  closed if P3 holds
+    rho in (0.700, 0.700]  closed if P3 holds
+    rho in (0.700, 0.710]  closed if P3 holds
+    rho in (0.710, 0.720]  closed if P3 holds
+    rho in (0.720, 0.730]  closed if P3 holds
+    rho in (0.730, 0.740]  closed if P3 holds
+    rho in (0.740, 0.750]  closed if P3 holds
+    rho in (0.750, 0.760]  closed if P3 holds
+    rho in (0.760, 0.770]  closed if P3 holds
+    rho in (0.770, 0.780]  closed if P3 holds
+    rho in (0.780, 0.790]  closed if P3 holds
+    rho in (0.790, 0.800]  closed if P3 holds
+    rho in (0.800, 0.800]  closed if P3 holds
+    rho in (0.800, 0.810]  closed if P3 holds
+    rho in (0.810, 0.820]  closed if P3 holds
+    rho in (0.820, 0.830]  closed if P3 holds
+    rho in (0.830, 0.840]  closed if P3 holds
+    rho in (0.840, 0.850]  closed if P3 holds
+    rho in (0.850, 0.850]  closed if P3 holds
+    rho in (0.850, 0.860]  closed if P3 holds
+    rho in (0.860, 0.870]  closed if P3 holds
+    rho in (0.870, 0.880]  closed if P3 holds
+    rho in (0.880, 0.890]  closed if P3 holds
+    rho in (0.890, 0.900]  closed if P3 holds
+    rho in (0.900, 0.900]  closed if P3 holds
+    rho in (0.900, 0.910]  closed if P3 holds
+    rho in (0.910, 0.920]  closed if P3 holds
+    rho in (0.920, 0.930]  closed if P3 holds
+    rho in (0.930, 0.930]  closed if P3 holds
+    rho in (0.930, 0.940]  closed if P3 holds
+    rho in (0.940, 0.950]  closed if P3 holds
+    rho in (0.950, 0.950]  closed if P3 holds
+    rho in (0.950, 0.960]  closed if P3 holds
+    rho in (0.960, 0.960]  closed if P3 holds
+    rho in (0.960, 0.970]  closed if P3 holds
+    rho in (0.970, 0.970]  closed if P3 holds
+    rho in (0.970, 0.980]  closed if P3 holds
+    rho in (0.980, 0.980]  closed if P3 holds
+    rho in (0.980, 0.990]  closed if P3 holds
+    rho in (0.990, 0.990]  closed if P3 holds
+    rho in (0.990, 0.995]  closed if P3 holds
+    rho in (0.995, 0.999]  closed if P3 holds
+    rho in (0.999, 1.000]  closed if P3 holds
+  P3s (CONDITIONAL, not counted) sub-strip HF range rho in (0.02, 1.0), max lam_hi 9216; per band:
+    rho in (0.000, 0.020]  outside HF range
+    rho in (0.020, 0.029]  closed if P3 holds
+    rho in (0.029, 0.030]  closed if P3 holds
+    rho in (0.030, 0.030]  closed if P3 holds
+    rho in (0.030, 0.040]  closed if P3 holds
+    rho in (0.040, 0.050]  closed if P3 holds
+    rho in (0.050, 0.050]  closed if P3 holds
+    rho in (0.050, 0.060]  closed if P3 holds
+    rho in (0.060, 0.070]  closed if P3 holds
+    rho in (0.070, 0.070]  closed if P3 holds
+    rho in (0.070, 0.080]  closed if P3 holds
+    rho in (0.080, 0.090]  closed if P3 holds
+    rho in (0.090, 0.100]  closed if P3 holds
+    rho in (0.100, 0.100]  closed if P3 holds
+    rho in (0.100, 0.150]  closed if P3 holds
+    rho in (0.150, 0.200]  closed if P3 holds
+    rho in (0.200, 0.200]  closed if P3 holds
+    rho in (0.200, 0.210]  closed if P3 holds
+    rho in (0.210, 0.220]  closed if P3 holds
+    rho in (0.220, 0.230]  closed if P3 holds
+    rho in (0.230, 0.240]  closed if P3 holds
+    rho in (0.240, 0.250]  closed if P3 holds
+    rho in (0.250, 0.260]  closed if P3 holds
+    rho in (0.260, 0.270]  closed if P3 holds
+    rho in (0.270, 0.280]  closed if P3 holds
+    rho in (0.280, 0.290]  closed if P3 holds
+    rho in (0.290, 0.300]  closed if P3 holds
+    rho in (0.300, 0.310]  closed if P3 holds
+    rho in (0.310, 0.320]  closed if P3 holds
+    rho in (0.320, 0.330]  closed if P3 holds
+    rho in (0.330, 0.340]  closed if P3 holds
+    rho in (0.340, 0.350]  closed if P3 holds
+    rho in (0.350, 0.360]  closed if P3 holds
+    rho in (0.360, 0.370]  closed if P3 holds
+    rho in (0.370, 0.380]  closed if P3 holds
+    rho in (0.380, 0.390]  closed if P3 holds
+    rho in (0.390, 0.400]  closed if P3 holds
+    rho in (0.400, 0.410]  closed if P3 holds
+    rho in (0.410, 0.420]  closed if P3 holds
+    rho in (0.420, 0.430]  closed if P3 holds
+    rho in (0.430, 0.440]  closed if P3 holds
+    rho in (0.440, 0.450]  closed if P3 holds
+    rho in (0.450, 0.460]  closed if P3 holds
+    rho in (0.460, 0.470]  closed if P3 holds
+    rho in (0.470, 0.480]  closed if P3 holds
+    rho in (0.480, 0.490]  closed if P3 holds
+    rho in (0.490, 0.500]  closed if P3 holds
+    rho in (0.500, 0.510]  closed if P3 holds
+    rho in (0.510, 0.520]  closed if P3 holds
+    rho in (0.520, 0.530]  closed if P3 holds
+    rho in (0.530, 0.540]  closed if P3 holds
+    rho in (0.540, 0.550]  closed if P3 holds
+    rho in (0.550, 0.560]  closed if P3 holds
+    rho in (0.560, 0.570]  closed if P3 holds
+    rho in (0.570, 0.580]  closed if P3 holds
+    rho in (0.580, 0.590]  closed if P3 holds
+    rho in (0.590, 0.600]  closed if P3 holds
+    rho in (0.600, 0.610]  closed if P3 holds
+    rho in (0.610, 0.620]  closed if P3 holds
+    rho in (0.620, 0.630]  closed if P3 holds
+    rho in (0.630, 0.640]  closed if P3 holds
+    rho in (0.640, 0.650]  closed if P3 holds
+    rho in (0.650, 0.660]  closed if P3 holds
+    rho in (0.660, 0.670]  closed if P3 holds
+    rho in (0.670, 0.680]  closed if P3 holds
+    rho in (0.680, 0.690]  closed if P3 holds
+    rho in (0.690, 0.700]  closed if P3 holds
+    rho in (0.700, 0.700]  closed if P3 holds
+    rho in (0.700, 0.710]  closed if P3 holds
+    rho in (0.710, 0.720]  closed if P3 holds
+    rho in (0.720, 0.730]  closed if P3 holds
+    rho in (0.730, 0.740]  closed if P3 holds
+    rho in (0.740, 0.750]  closed if P3 holds
+    rho in (0.750, 0.760]  closed if P3 holds
+    rho in (0.760, 0.770]  closed if P3 holds
+    rho in (0.770, 0.780]  closed if P3 holds
+    rho in (0.780, 0.790]  closed if P3 holds
+    rho in (0.790, 0.800]  closed if P3 holds
+    rho in (0.800, 0.800]  closed if P3 holds
+    rho in (0.800, 0.810]  closed if P3 holds
+    rho in (0.810, 0.820]  closed if P3 holds
+    rho in (0.820, 0.830]  closed if P3 holds
+    rho in (0.830, 0.840]  closed if P3 holds
+    rho in (0.840, 0.850]  closed if P3 holds
+    rho in (0.850, 0.850]  closed if P3 holds
+    rho in (0.850, 0.860]  closed if P3 holds
+    rho in (0.860, 0.870]  closed if P3 holds
+    rho in (0.870, 0.880]  closed if P3 holds
+    rho in (0.880, 0.890]  closed if P3 holds
+    rho in (0.890, 0.900]  closed if P3 holds
+    rho in (0.900, 0.900]  closed if P3 holds
+    rho in (0.900, 0.910]  closed if P3 holds
+    rho in (0.910, 0.920]  closed if P3 holds
+    rho in (0.920, 0.930]  closed if P3 holds
+    rho in (0.930, 0.930]  closed if P3 holds
+    rho in (0.930, 0.940]  closed if P3 holds
+    rho in (0.940, 0.950]  closed if P3 holds
+    rho in (0.950, 0.950]  closed if P3 holds
+    rho in (0.950, 0.960]  closed if P3 holds
+    rho in (0.960, 0.960]  closed if P3 holds
+    rho in (0.960, 0.970]  closed if P3 holds
+    rho in (0.970, 0.970]  closed if P3 holds
+    rho in (0.970, 0.980]  closed if P3 holds
+    rho in (0.980, 0.980]  closed if P3 holds
+    rho in (0.980, 0.990]  closed if P3 holds
+    rho in (0.990, 0.990]  closed if P3 holds
+    rho in (0.990, 0.995]  closed if P3 holds
+    rho in (0.995, 0.999]  closed if P3 holds
+    rho in (0.999, 1.000]  closed if P3 holds
+  P3s: 108 of 109 bands closed if P3 holds, 1 open
+  P3n (CONDITIONAL, not counted) needle HF, 25 runs, 400 rational sub-strips: rho in [5.960464e-10, 1/50] covered for lam >= lam_hi, meshing with P2 (max sqrt(rho) lam_hi <= 2036 <= x_cov 3000): true
+  needle band (0, 1/50]: closed if P3 holds on [1/1677721600, 1/50]; OPEN on (0, 1/1677721600) for sqrt(rho) lam > 3000
+  HF3 (relies on the written Section 8 assembly) needle tail rho in (0, 1/50], sqrt(rho) lam >= x0_hi 2992.09 <= P2 x_cov 3000, net_lo 0.024379: true
+d=5: P0 floor lam < 26.2182 for all rho
+  covered lam ceiling by rho band (P0 u P1 u P2 u P4, rigorous):
+    rho in (0.000, 0.020]  lam <= 14345.29
+    rho in (0.020, 0.029]  lam <= 12197.55
+    rho in (0.029, 0.030]  lam <= 12197.55
+    rho in (0.030, 0.030]  lam <= 5000.00
+    rho in (0.030, 0.050]  lam <= 5000.00
+    rho in (0.050, 0.070]  lam <= 5000.00
+    rho in (0.070, 0.100]  lam <= 5000.00
+    rho in (0.100, 0.150]  lam <= 5000.00
+    rho in (0.150, 0.200]  lam <= 5000.00
+    rho in (0.200, 0.690]  lam <= 5000.00
+    rho in (0.690, 0.700]  lam <= 18225.00
+    rho in (0.700, 0.700]  lam <= 18225.00
+    rho in (0.700, 0.710]  lam <= 17956.00
+    rho in (0.710, 0.720]  lam <= 17956.00
+    rho in (0.720, 0.730]  lam <= 17956.00
+    rho in (0.730, 0.740]  lam <= 17956.00
+    rho in (0.740, 0.750]  lam <= 17956.00
+    rho in (0.750, 0.760]  lam <= 17956.00
+    rho in (0.760, 0.770]  lam <= 17956.00
+    rho in (0.770, 0.780]  lam <= 17956.00
+    rho in (0.780, 0.790]  lam <= 17956.00
+    rho in (0.790, 0.800]  lam <= 17956.00
+    rho in (0.800, 0.800]  lam <= 17956.00
+    rho in (0.800, 0.810]  lam <= 17956.00
+    rho in (0.810, 0.820]  lam <= 17956.00
+    rho in (0.820, 0.830]  lam <= 17956.00
+    rho in (0.830, 0.840]  lam <= 17956.00
+    rho in (0.840, 0.850]  lam <= 17956.00
+    rho in (0.850, 0.850]  lam <= 17956.00
+    rho in (0.850, 0.860]  lam <= 17956.00
+    rho in (0.860, 0.870]  lam <= 17956.00
+    rho in (0.870, 0.880]  lam <= 17956.00
+    rho in (0.880, 0.890]  lam <= 17956.00
+    rho in (0.890, 0.900]  lam <= 17956.00
+    rho in (0.900, 0.900]  lam <= 16641.00
+    rho in (0.900, 0.910]  lam <= 16641.00
+    rho in (0.910, 0.920]  lam <= 16641.00
+    rho in (0.920, 0.930]  lam <= 16641.00
+    rho in (0.930, 0.930]  lam <= 16641.00
+    rho in (0.930, 0.940]  lam <= 16641.00
+    rho in (0.940, 0.950]  lam <= 14400.00
+    rho in (0.950, 0.950]  lam <= 14400.00
+    rho in (0.950, 0.960]  lam <= 14400.00
+    rho in (0.960, 0.960]  lam <= 14400.00
+    rho in (0.960, 0.970]  lam <= 14400.00
+    rho in (0.970, 0.970]  lam <= 14400.00
+    rho in (0.970, 0.980]  lam <= 14400.00
+    rho in (0.980, 0.980]  lam <= 14400.00
+    rho in (0.980, 0.990]  lam <= 12769.00
+    rho in (0.990, 0.990]  lam <= 24703.94
+    rho in (0.990, 0.995]  lam <= 24703.94
+    rho in (0.995, 0.999]  lam <= 110625.29
+    rho in (0.999, 1.000]  lam <= 159744.08
+  P3 (CONDITIONAL, not counted) HF range rho in (0.02, 1.0); lam a grid must reach per band:
+    rho in (0.000, 0.020]  outside HF range
+    rho in (0.020, 0.029]  needs grid 12198 -> 94864
+    rho in (0.029, 0.030]  needs grid 12198 -> 68644
+    rho in (0.030, 0.030]  needs grid 5000 -> 68644
+    rho in (0.030, 0.050]  needs grid 5000 -> 119716
+    rho in (0.050, 0.070]  needs grid 5000 -> 90601
+    rho in (0.070, 0.100]  needs grid 5000 -> 90601
+    rho in (0.100, 0.150]  needs grid 5000 -> 48400
+    rho in (0.150, 0.200]  needs grid 5000 -> 66049
+    rho in (0.200, 0.690]  needs grid 5000 -> 42025
+    rho in (0.690, 0.700]  closed if P3 holds
+    rho in (0.700, 0.700]  closed if P3 holds
+    rho in (0.700, 0.710]  closed if P3 holds
+    rho in (0.710, 0.720]  closed if P3 holds
+    rho in (0.720, 0.730]  closed if P3 holds
+    rho in (0.730, 0.740]  closed if P3 holds
+    rho in (0.740, 0.750]  closed if P3 holds
+    rho in (0.750, 0.760]  closed if P3 holds
+    rho in (0.760, 0.770]  closed if P3 holds
+    rho in (0.770, 0.780]  closed if P3 holds
+    rho in (0.780, 0.790]  closed if P3 holds
+    rho in (0.790, 0.800]  closed if P3 holds
+    rho in (0.800, 0.800]  closed if P3 holds
+    rho in (0.800, 0.810]  closed if P3 holds
+    rho in (0.810, 0.820]  closed if P3 holds
+    rho in (0.820, 0.830]  closed if P3 holds
+    rho in (0.830, 0.840]  closed if P3 holds
+    rho in (0.840, 0.850]  closed if P3 holds
+    rho in (0.850, 0.850]  closed if P3 holds
+    rho in (0.850, 0.860]  closed if P3 holds
+    rho in (0.860, 0.870]  closed if P3 holds
+    rho in (0.870, 0.880]  closed if P3 holds
+    rho in (0.880, 0.890]  closed if P3 holds
+    rho in (0.890, 0.900]  closed if P3 holds
+    rho in (0.900, 0.900]  closed if P3 holds
+    rho in (0.900, 0.910]  closed if P3 holds
+    rho in (0.910, 0.920]  closed if P3 holds
+    rho in (0.920, 0.930]  closed if P3 holds
+    rho in (0.930, 0.930]  closed if P3 holds
+    rho in (0.930, 0.940]  closed if P3 holds
+    rho in (0.940, 0.950]  closed if P3 holds
+    rho in (0.950, 0.950]  closed if P3 holds
+    rho in (0.950, 0.960]  closed if P3 holds
+    rho in (0.960, 0.960]  closed if P3 holds
+    rho in (0.960, 0.970]  closed if P3 holds
+    rho in (0.970, 0.970]  closed if P3 holds
+    rho in (0.970, 0.980]  closed if P3 holds
+    rho in (0.980, 0.980]  closed if P3 holds
+    rho in (0.980, 0.990]  closed if P3 holds
+    rho in (0.990, 0.990]  closed if P3 holds
+    rho in (0.990, 0.995]  closed if P3 holds
+    rho in (0.995, 0.999]  closed if P3 holds
+    rho in (0.999, 1.000]  closed if P3 holds
+Section 3 inputs (Prop 3.4, Lemmas 3.5, 3.6, 3.7) C99 certified for all real orders, wired to the eps pins: true
+d=4: certified for ALL rho in (0, 1] and lam <= 5000.00
+d=4: P3 high frequency certificate present: True (conditional, not counted)
+d=4: gaps left by P0 to P4 alone (rho band, lam above ceiling): 109
+d=5: certified for ALL rho in (0, 1] and lam <= 5000.00
+d=5: P3 high frequency certificate present: True (conditional, not counted)
+d=5: gaps left by P0 to P4 alone (rho band, lam above ceiling): 53
+conditional_complete_4d (every band closed if P3 holds): false (open bands: 1; the needle band is open only on rho < 1/1677721600)
+complete_modulo_assembly_4d (Section 3 inputs certified; every band closed by P3/P3s/HF3 given the written master inequality): true (open bands: 0)
+C99-recertified numerics (eps tables nu = 1/2..100, inputs of P3 only): true (max rel diff vs Python 2.00e-11, C99 >= Python everywhere)
+proof script code/polya_3d_prolate_osc_tail_proof.py: exit 0
+proof script code/polya_3d_prolate_tau_y_identity_proof.py: exit 0
+proof script code/polya_4d_prop34_delta_identity_proof.py: exit 0
+proof script code/polya_4d_bottom_state_identity_proof.py: exit 0
+proof script code/polya_4d_eps_envelope_check.py: exit 0
+complete_proof_4d (machine checks alone, HF certificates not counted): false (uncovered d=4 gaps: 109)
+complete_proof_5d (machine checks alone, HF certificates not counted): false (uncovered d=5 gaps: 53)
+complete_proof_4d_assuming_written_proofs: true (all 109 d=4 gaps closed by checked P3/P3s/HF3 bands: true; Section 3 certified: true; SymPy proof scripts exit 0: true)
+  relies on the written proofs of paper.md Sections 3 to 7 (spectral inputs, prolate row counts, assembly lemmas, master inequality); these are not machine checked
+complete_proof (d = 4 and d = 5, machine checks alone): false
+ALL SEAM CHECKS PASS (exact rationals, pins match)

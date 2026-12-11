@@ -1,0 +1,32 @@
+{
+  "title": "Pólya's Conjecture for the Dirichlet Laplacian on Four-Dimensional Prolate Spheroids",
+  "version": "1.0",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/mik-tf/polya-4d-prolate-spheroids",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
+  ],
+  "description": "A proof that every four-dimensional prolate spheroid satisfies Pólya's inequality for Dirichlet eigenvalues: N_4(lambda) <= a b^3 lambda^2 / 64 for all lambda >= 0 and all semi axes a >= b > 0. The proof separates variables on the meridian half ellipse into rows of half integer order, controls the row of order 1/2 by Pólya's rectangle theorem and every other row by certified Airy comparison with Olver's error bounds, closes a cover of the shape and energy plane with directed rounding C99 certificates, and checks the case split in a standalone zero-Mathlib Lean 4 (v4.36.0) development. Includes a plain-language companion introduction.",
+  "creators": [
+    {
+      "name": "Perreault, Michaël",
+      "orcid": "0009-0003-0017-7658",
+      "affiliation": "Independent researcher"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "Polya's conjecture",
+    "Dirichlet Laplacian",
+    "eigenvalue counting function",
+    "prolate spheroids",
+    "Airy approximation",
+    "interval arithmetic",
+    "Lean 4"
+  ],
+  "language": "eng"
+}

@@ -1,0 +1,36 @@
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+build polya_4d5d_compact_cert -O0 fma_count=0
+build polya_4d5d_compact_cert -O2 fma_count=0
+build polya_4d5d_eps_c99 -O0 fma_count=0
+build polya_4d5d_eps_c99 -O2 fma_count=0
+build polya_4d5d_hf_cert -O0 fma_count=0
+build polya_4d5d_hf_cert -O2 fma_count=0
+build polya_4d5d_pillars_cert -O0 fma_count=0
+build polya_4d5d_pillars_cert -O2 fma_count=0
+build polya_4d_defect_cert -O0 fma_count=0
+build polya_4d_defect_cert -O2 fma_count=0
+build polya_4d_hf3_needle_cert -O0 fma_count=0
+build polya_4d_hf3_needle_cert -O2 fma_count=0
+build polya_4d_lemma35_windows_cert -O0 fma_count=0
+build polya_4d_lemma35_windows_cert -O2 fma_count=0
+build polya_4d_lemma36_riccati_cert -O0 fma_count=0
+build polya_4d_lemma36_riccati_cert -O2 fma_count=0
+build polya_4d_lemma37_angular_floor_cert -O0 fma_count=0
+build polya_4d_lemma37_angular_floor_cert -O2 fma_count=0
+build polya_4d_needle_hf_cert -O0 fma_count=0
+build polya_4d_needle_hf_cert -O2 fma_count=0
+build polya_4d_prop34_osc_cert -O0 fma_count=0
+build polya_4d_prop34_osc_cert -O2 fma_count=0
+build polya_4d_tv_cert -O0 fma_count=0
+build polya_4d_tv_cert -O2 fma_count=0
+run polya_4d_lemma35_windows_cert_ O0==O2 stdout identical (1349 bytes)
+run polya_4d_lemma36_riccati_cert_ O0==O2 stdout identical (49678 bytes)
+run polya_4d_lemma37_angular_floor_cert_ O0==O2 stdout identical (1426 bytes)
+run polya_4d5d_eps_c99_ O0==O2 stdout identical (16025 bytes)
+run polya_4d_tv_cert_--selftest O0==O2 stdout identical (769 bytes)
+run polya_4d_hf3_needle_cert_ O0==O2 stdout identical (2642 bytes)
+run polya_4d_defect_cert_ O0==O2 stdout identical (819 bytes)
+run polya_4d5d_pillars_cert_4 O0==O2 stdout identical (4441 bytes)
+run polya_4d5d_pillars_cert_5 O0==O2 stdout identical (4269 bytes)
+run polya_4d5d_compact_cert_4_--selftest O0==O2 stdout identical (752 bytes)
+BUILD_CERTS (--quick): ALL PASS

@@ -1,0 +1,25 @@
+ok   E1 eps_r: bin i selected iff C_i = 0 or C_i/1000 < eh (one sided in eh)
+ok   E1 eps_r: coverage term on iff cov/1000 < eh, cov nondecreasing in the selected set
+ok   E1 eps_r: value = best + C_RAD/nu, outward rounded
+ok   E1 eps_r: eh = upper end of (4/nu^2)^(1/3) (j = 4 uses the exact value 1)
+ok   E1 thmB: B1 bin i selected iff lo_i/100 <= eh (one sided in eh)
+ok   E1 thmB: b1 = 2 (hmax + C_B1/m)
+ok   E1 thmB: B2 bootstrap loop independent of the order (uses: [])
+ok   E1 thmB: b2_k0 = 1/2 - k0_Ilb_min(m), checked <= b2 at every tabulated m
+ok   E1 eps_a = thmB + 1/(4 m)
+ok   E1 main: tables are the computed values times pad = 1 + 2^-50 >= 1
+ok   E2 d/dnu (4/nu^2)^(1/3) = -(2/3)(4/nu^2)^(1/3)/nu < 0
+ok   E2 d/dm 2/((2/7)m^2)^(1/3) = -(2/3)(.)/m < 0
+ok   E3 g(m s, m) = (sqrt((1+a)^2+s^2) - a)/(2 sqrt(s^2+K)), a = 3/(2m)
+ok   E3 dh/da = (1+a)/sqrt((1+a)^2+s^2) - 1 <= 0, so h decreasing in a, increasing in m
+ok   E3 (1+a)^2 <= (1+a)^2 + s^2 on a in [0, 3/8], s grid (sanity)
+ok   E3 tail: d/dc (c - 3/2)/sqrt(c^2+K m^2) = (K m^2 + 3c/2)/(.)^(3/2) > 0
+ok   E4 choose_tn: tn odd >= 21 (d = 4), even >= 20 (d = 5), tn <= NEPS
+ok   E4 nu >= tn/2 >= 10 > 4: envelope orders all in the m >= 4 regime
+ok   E5 parsed EPS_R, EPS_A with 201 entries
+ok   E5 EPS_R[j + 2] <= EPS_R[j] for 20 <= j <= 198 (exact), violations []
+info EPS_R fully nonincreasing on j >= 20: True
+ok   E5 EPS_A[j + 2] <= EPS_A[j] for 20 <= j <= 198 (exact), violations []
+info EPS_A fully nonincreasing on j >= 20: True
+ok   E5 EPS_R[21] < 1/10, EPS_A[21] < 1 (sizes)
+eps envelope check: PASS

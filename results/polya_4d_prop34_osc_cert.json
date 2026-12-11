@@ -1,0 +1,30 @@
+{
+  "certificate": "polya_4d_prop34_osc_cert",
+  "status": "CERTIFIED",
+  "method": "C99 IEEE-754 FE_UPWARD pure +,-,*,/,sqrt interval arithmetic (zero libm transcendentals, FMA=0, -O2==-O0)",
+  "grid": {"rad": [384, 256], "B2": [512, 256], "B1_4a": [384, 256], "B1_4b": [384, 256], "B1_4c": [384, 256]},
+  "bessel_osc": {
+    "C_osc_bessel_ub": 0.018904497492819108,
+    "C_osc_bessel_ub_str": "0.018904497492819111",
+    "inner_ub": 0.0082517348184137605,
+    "tail_ub": 0.010652762674405347
+  },
+  "radial_prolate_osc": {
+    "C_osc_rad_ub": 0.074249738351366446,
+    "C_osc_rad_ub_str": "0.074249738351366459",
+    "inner_ub": 0.053655125527660261,
+    "tail_ub": 0.020594612823706174
+  },
+  "angular_B2_osc_half": {
+    "C_osc_B2_ub": 0.12224542628875752,
+    "C_osc_B2_ub_str": "0.12224542628875754",
+    "C_osc_B2_1_8_ub": 0.057396883183163973,
+    "C_osc_B2_1_8_ub_str": "0.05739688318316398"
+  },
+  "angular_B1_osc_half": {
+    "C_osc_B1_ub": 0.47651443032576168,
+    "C_osc_B1_ub_str": "0.47651443032576174",
+    "C_osc_B1_1_8_ub": 0.61640423127601551,
+    "C_osc_B1_1_8_ub_str": "0.61640423127601562"
+  }
+}

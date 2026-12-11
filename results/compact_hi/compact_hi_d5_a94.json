@@ -1,0 +1,17 @@
+{
+  "certificate": "polya_4d5d_prolate_compact_grid",
+  "d": 5,
+  "status": "CERTIFIED",
+  "lam_min": "2621/100",
+  "lam_max": 14400,
+  "rho_lo_frac": "94/100",
+  "rho_hi_frac": "95/100",
+  "strips": 1,
+  "total_sub_strips": 4,
+  "total_boxes": 1159,
+  "failures": 0,
+  "global_min_margin": 0.000000,
+  "strip_list": [
+    {"rho_lo_frac": "94/100", "rho_hi_frac": "95/100", "sub_strips": 4, "boxes": 1159, "min_margin": 0.000000, "failed": 0}
+  ]
+}

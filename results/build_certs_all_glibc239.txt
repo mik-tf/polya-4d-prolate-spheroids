@@ -1,0 +1,100 @@
+# code/build_certs.sh --all on a second host (gcc 13.3.0, glibc 2.39, x86_64).
+# Every O0 vs O2 pair is byte identical (68 checks). hf_sub_d4.json differs from the
+# pinned copy in 11 floating fields by at most 3.3e-13 relative (glibc libm last bits);
+# its minima min_net=0.27924194, hf2_net=0.02888968, hf2_net2=0.02611282 are unchanged.
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+build polya_4d5d_compact_cert -O0 fma_count=0
+build polya_4d5d_compact_cert -O2 fma_count=0
+build polya_4d5d_eps_c99 -O0 fma_count=0
+build polya_4d5d_eps_c99 -O2 fma_count=0
+build polya_4d5d_hf_cert -O0 fma_count=0
+build polya_4d5d_hf_cert -O2 fma_count=0
+build polya_4d5d_pillars_cert -O0 fma_count=0
+build polya_4d5d_pillars_cert -O2 fma_count=0
+build polya_4d_defect_cert -O0 fma_count=0
+build polya_4d_defect_cert -O2 fma_count=0
+build polya_4d_hf3_needle_cert -O0 fma_count=0
+build polya_4d_hf3_needle_cert -O2 fma_count=0
+build polya_4d_lemma35_windows_cert -O0 fma_count=0
+build polya_4d_lemma35_windows_cert -O2 fma_count=0
+build polya_4d_lemma36_riccati_cert -O0 fma_count=0
+build polya_4d_lemma36_riccati_cert -O2 fma_count=0
+build polya_4d_lemma37_angular_floor_cert -O0 fma_count=0
+build polya_4d_lemma37_angular_floor_cert -O2 fma_count=0
+build polya_4d_needle_hf_cert -O0 fma_count=0
+build polya_4d_needle_hf_cert -O2 fma_count=0
+build polya_4d_prop34_osc_cert -O0 fma_count=0
+build polya_4d_prop34_osc_cert -O2 fma_count=0
+build polya_4d_tv_cert -O0 fma_count=0
+build polya_4d_tv_cert -O2 fma_count=0
+run polya_4d_lemma35_windows_cert_ O0==O2 stdout identical (1349 bytes)
+run polya_4d_lemma36_riccati_cert_ O0==O2 stdout identical (49678 bytes)
+run polya_4d_lemma37_angular_floor_cert_ O0==O2 stdout identical (1426 bytes)
+run polya_4d5d_eps_c99_ O0==O2 stdout identical (16025 bytes)
+run polya_4d_tv_cert_--selftest O0==O2 stdout identical (769 bytes)
+run polya_4d_hf3_needle_cert_ O0==O2 stdout identical (2642 bytes)
+run polya_4d_defect_cert_ O0==O2 stdout identical (819 bytes)
+run polya_4d5d_pillars_cert_4 O0==O2 stdout identical (4441 bytes)
+run polya_4d5d_pillars_cert_5 O0==O2 stdout identical (4269 bytes)
+run polya_4d5d_compact_cert_4_--selftest O0==O2 stdout identical (752 bytes)
+run polya_4d_prop34_osc_cert_prop34_json O0==O2 stdout identical (602 bytes)
+run polya_4d5d_hf_cert_4_hf4_json O0==O2 stdout identical (1859 bytes)
+run polya_4d5d_hf_cert_sub_hf_sub_d4_json_320_0_31_32_38 O0==O2 stdout identical (1246 bytes)
+run polya_4d_needle_hf_cert_needle_00_json_4000_1_2_100_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1259 bytes)
+run polya_4d_needle_hf_cert_needle_01_json_4000_1_2_200_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1256 bytes)
+run polya_4d_needle_hf_cert_needle_02_json_4000_1_2_400_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1253 bytes)
+run polya_4d_needle_hf_cert_needle_03_json_4000_1_2_800_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1257 bytes)
+run polya_4d_needle_hf_cert_needle_04_json_4000_1_2_1600_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1257 bytes)
+run polya_4d_needle_hf_cert_needle_05_json_4000_1_2_3200_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1260 bytes)
+run polya_4d_needle_hf_cert_needle_06_json_4000_1_2_6400_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1258 bytes)
+run polya_4d_needle_hf_cert_needle_07_json_4000_1_2_12800_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1262 bytes)
+run polya_4d_needle_hf_cert_needle_08_json_4000_1_2_25600_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1261 bytes)
+run polya_4d_needle_hf_cert_needle_09_json_4000_1_2_51200_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1260 bytes)
+run polya_4d_needle_hf_cert_needle_10_json_4000_1_2_102400_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1261 bytes)
+run polya_4d_needle_hf_cert_needle_11_json_4000_1_2_204800_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1242 bytes)
+run polya_4d_needle_hf_cert_needle_12_json_4000_1_2_409600_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1234 bytes)
+run polya_4d_needle_hf_cert_needle_13_json_4000_1_2_819200_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1242 bytes)
+run polya_4d_needle_hf_cert_needle_14_json_4000_1_2_1638400_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1251 bytes)
+run polya_4d_needle_hf_cert_needle_15_json_4000_1_2_3276800_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1252 bytes)
+run polya_4d_needle_hf_cert_needle_16_json_4000_1_2_6553600_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1253 bytes)
+run polya_4d_needle_hf_cert_needle_17_json_4000_1_2_13107200_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1251 bytes)
+run polya_4d_needle_hf_cert_needle_18_json_4000_1_2_26214400_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1250 bytes)
+run polya_4d_needle_hf_cert_needle_19_json_4000_1_2_52428800_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1259 bytes)
+run polya_4d_needle_hf_cert_needle_20_json_16000_1_2_104857600_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1255 bytes)
+run polya_4d_needle_hf_cert_needle_21_json_46000_1_2_209715200_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1256 bytes)
+run polya_4d_needle_hf_cert_needle_22_json_46000_1_2_419430400_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1255 bytes)
+run polya_4d_needle_hf_cert_needle_23_json_46000_1_2_838860800_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1257 bytes)
+run polya_4d_needle_hf_cert_needle_24_json_46000_1_2_1677721600_16_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 O0==O2 stdout identical (1257 bytes)
+file hf4.json O0==O2 identical
+file hf_sub_d4.json O0==O2 identical
+file needle_00.json O0==O2 identical
+file needle_01.json O0==O2 identical
+file needle_02.json O0==O2 identical
+file needle_03.json O0==O2 identical
+file needle_04.json O0==O2 identical
+file needle_05.json O0==O2 identical
+file needle_06.json O0==O2 identical
+file needle_07.json O0==O2 identical
+file needle_08.json O0==O2 identical
+file needle_09.json O0==O2 identical
+file needle_10.json O0==O2 identical
+file needle_11.json O0==O2 identical
+file needle_12.json O0==O2 identical
+file needle_13.json O0==O2 identical
+file needle_14.json O0==O2 identical
+file needle_15.json O0==O2 identical
+file needle_16.json O0==O2 identical
+file needle_17.json O0==O2 identical
+file needle_18.json O0==O2 identical
+file needle_19.json O0==O2 identical
+file needle_20.json O0==O2 identical
+file needle_21.json O0==O2 identical
+file needle_22.json O0==O2 identical
+file needle_23.json O0==O2 identical
+file needle_24.json O0==O2 identical
+file prop34.json O0==O2 identical
+repro prop34.json == results/polya_4d_prop34_osc_cert.json (parsed JSON identical)
+repro hf_sub_d4.json != results/hf_sub_d4.json DIFFERS
+repro needle_hf_d4.json == results/needle_hf_d4.json (parsed JSON identical)
+BUILD_CERTS (--all): FAIL
+rc=1
