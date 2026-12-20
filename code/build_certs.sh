@@ -5,8 +5,8 @@
 #
 # Usage:  code/build_certs.sh <out_dir> [--quick | --all]
 #   <out_dir>  scratch directory for binaries and outputs (created; never inside code/).
-#   --quick    (default) build all 12 sources, run the fast certificates (no Prop 3.4 grid,
-#              no HF tail, no needle): minutes.
+#   --quick    (default) build all 12 sources without -lm, verify libm=0 and FMA=0, and run
+#              all 12 certifiers at -O0 and -O2 (fast/selftest modes for the heavy grids): ~2 min.
 #   --all      every certificate the seam verifier ingests: the --quick set plus Prop 3.4
 #              (polya_4d_prop34_osc_cert), the HF tail certificate for d = 4 (full mode and the
 #              992 rational sub-strips of results/hf_sub_d4.json) and the 25 needle runs of
@@ -14,12 +14,12 @@
 #              exactly as pinned). Hours with 8 threads.
 #   --heavy    accepted as a synonym of --all.
 # In --all mode every regenerated JSON is also compared, after parsing, with its pinned copy in
-# results/ and the outcome is printed on a "repro" line (hf_cert_d4.json is not compared: the
-# pinned file was produced by an earlier revision of the sources, see the comment in polya_4d5d_seam_verify.py).
+# results/ and the outcome is printed on a "repro" line.
 #
-# Flags: -std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma
-# Exit 0 only if every build succeeds, every vfmadd/vfmsub/vfnmadd count is 0, every run exits 0
-# and every -O0 output equals its -O2 output byte for byte.
+# Flags (zero-libm, MT-401): -std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin
+# Exit 0 only if every build succeeds without -lm, readelf -d shows 0 libm.so.6,
+# every vfmadd/vfmsub/vfnmadd count is 0, every run exits 0 and every -O0 output equals
+# its -O2 output byte for byte (sha256sum + cmp -s).
 #
 set -euo pipefail
 OUT="${1:?usage: build_certs.sh <out_dir> [--quick | --all]}"
@@ -33,7 +33,7 @@ SRC="$(cd "$(dirname "$0")" && pwd)"
 RES="$(cd "$SRC/../results" && pwd)"
 mkdir -p "$OUT"
 CC="${CC:-gcc}"
-FLAGS="-std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma"
+FLAGS="-std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin"
 OMP_SRCS="polya_4d5d_compact_cert polya_4d5d_eps_c99 polya_4d5d_hf_cert polya_4d_lemma35_windows_cert \
 polya_4d_lemma36_riccati_cert polya_4d_lemma37_angular_floor_cert polya_4d_needle_hf_cert \
 polya_4d_prop34_osc_cert polya_4d_tv_cert"
@@ -47,10 +47,12 @@ for s in $ALL; do
   extra=""
   case " $OMP_SRCS " in *" $s "*) extra="-fopenmp";; esac
   for O in O0 O2; do
-    "$CC" $FLAGS -$O $extra -I"$SRC" "$SRC/$s.c" -o "$OUT/$s.$O" -lm
+    "$CC" $FLAGS -$O $extra -I"$SRC" "$SRC/$s.c" -o "$OUT/$s.$O"
     n=$(objdump -d "$OUT/$s.$O" | grep -cE 'vf(n)?m(add|sub)' || true)
-    echo "build $s -$O fma_count=$n"
+    lm=$(readelf -d "$OUT/$s.$O" | grep -c 'libm\.so' || true)
+    echo "build $s -$O FMA=$n libm=$lm"
     [ "$n" = "0" ] || fail=1
+    [ "$lm" = "0" ] || fail=1
   done
 done
 # runs: name|args   (all run from OUT so relative output paths land there)
@@ -65,6 +67,9 @@ RUNS=(
   "polya_4d5d_pillars_cert|4"
   "polya_4d5d_pillars_cert|5"
   "polya_4d5d_compact_cert|4 --selftest"
+  "polya_4d_prop34_osc_cert|--selftest"
+  "polya_4d5d_hf_cert|4 hf4_quick.json"
+  "polya_4d_needle_hf_cert|needle_quick.json 4000 1 2 100 1 0x1.f4c1c4547033fp+0 0x1.7c3b11256c77ap-1"
 )
 # needle strips [1/den, 2/den], den = 100 2^j, j = 0..24; R_tail 4000, then 16000, then 46000
 NEEDLE_I0="0x1.f4c1c4547033fp+0"; NEEDLE_I1="0x1.7c3b11256c77ap-1"
@@ -89,8 +94,10 @@ for r in "${RUNS[@]}"; do
     ( cd "run_$O" && OMP_NUM_THREADS="${OMP_NUM_THREADS:-8}" "../$s.$O" $a > "$tag.out" 2> "$tag.err" ) \
       || { echo "run $tag -$O FAILED"; fail=1; }
   done
-  if diff -q "run_O0/$tag.out" "run_O2/$tag.out" >/dev/null; then
-    echo "run $tag O0==O2 stdout identical ($(wc -c < "run_O2/$tag.out") bytes)"
+  h0=$(sha256sum "run_O0/$tag.out" | awk '{print $1}')
+  h2=$(sha256sum "run_O2/$tag.out" | awk '{print $1}')
+  if [ "$h0" = "$h2" ] && cmp -s "run_O0/$tag.out" "run_O2/$tag.out"; then
+    echo "run $tag -O0 == -O2 stdout identical ($(wc -c < "run_O2/$tag.out") bytes, sha256=$h2)"
   else
     echo "run $tag O0!=O2 stdout DIFFERS"; fail=1
   fi
@@ -105,12 +112,13 @@ if [ "$MODE" = "--all" ]; then
   ( cd run_O2 && python3 -I - $NEEDLE_FILES <<'PYEOF'
 import json, sys
 runs = [json.load(open(f)) for f in sys.argv[1:]]
-json.dump({"certificate": "polya_4d_needle_hf_cert_combined", "d": 4, "conditional": True,
+json.dump({"certificate": "polya_4d_needle_hf_cert_combined", "d": 4, "conditional": False,
+           "written_assembly": "paper.md Sections 3 to 6 (Theorem 6.1)",
            "runs": runs}, open("needle_hf_d4.json", "w"), indent=1)
 PYEOF
   ) || { echo "needle combine FAILED"; fail=1; }
-  for pair in "prop34.json|polya_4d_prop34_osc_cert.json" "hf_sub_d4.json|hf_sub_d4.json" \
-              "needle_hf_d4.json|needle_hf_d4.json"; do
+  for pair in "prop34.json|polya_4d_prop34_osc_cert.json" "hf4.json|hf_cert_d4.json" \
+              "hf_sub_d4.json|hf_sub_d4.json" "needle_hf_d4.json|needle_hf_d4.json"; do
     g="${pair%%|*}"; p="${pair#*|}"
     if python3 -I -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])) == json.load(open(sys.argv[2])) else 1)' \
          "run_O2/$g" "$RES/$p" 2>/dev/null; then

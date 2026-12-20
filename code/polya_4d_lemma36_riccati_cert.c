@@ -40,39 +40,27 @@
  *     z = 91/3, z^{179/6} = z^29 (z^5)^{1/6}, Gamma(1/3) = Gamma(z)/prod_{k<30}(k+1/3);
  *     Gamma(2/3) = 2 pi/(sqrt 3 Gamma(1/3)).
  *
- * Build:
+ * Build (zero libm, MT-401):
  *   gcc -std=c99 -O0|-O2 -frounding-math -fno-fast-math -ffp-contract=off \
- *       -mno-fma polya_4d_lemma36_riccati_cert.c -lm
- * The -O0 and -O2 outputs must be bit-identical and objdump must show 0 FMA.
+ *       -mno-fma -fno-builtin polya_4d_lemma36_riccati_cert.c
+ * The -O0 and -O2 outputs must be bit-identical, readelf -d has 0 libm, and objdump shows 0 FMA.
  *
  * Signed-by: mik-tf <mik-tf@noreply.invalid>
  */
 #include <stdio.h>
-#include <math.h>
-#include <fenv.h>
 #include <stdlib.h>
-#pragma STDC FENV_ACCESS ON
+#include "iv_zerolibm.h"
 
-static inline double dn_add(double a, double b) { return -((-a) + (-b)); }
-static inline double dn_sub(double a, double b) { return -(b - a); }
-static inline double dn_mul(double a, double b) { return -((-a) * b); }
-static inline double dn_div(double a, double b) { return -((-a) / b); }
-static inline double up_add(double a, double b) { return a + b; }
-static inline double up_sub(double a, double b) { return a - b; }
-static inline double up_mul(double a, double b) { return a * b; }
-static inline double up_div(double a, double b) { return a / b; }
-static double dn_sqrt(double a) {
-    if (!(a > 0.0)) return 0.0;
-    double s = sqrt(a);
-    while (s > 0.0 && up_mul(s, s) > a) s = nextafter(s, 0.0);
-    return s;
-}
-static double up_sqrt(double a) {
-    if (!(a > 0.0)) return 0.0;
-    double s = sqrt(a);
-    while (dn_mul(s, s) < a) s = nextafter(s, INFINITY);
-    return s;
-}
+static inline double dn_add(double a, double b) { return iv_add_rd(a, b); }
+static inline double dn_sub(double a, double b) { return iv_sub_rd(a, b); }
+static inline double dn_mul(double a, double b) { return iv_mul_rd(a, b); }
+static inline double dn_div(double a, double b) { return iv_div_rd(a, b); }
+static inline double up_add(double a, double b) { return iv_add_ru(a, b); }
+static inline double up_sub(double a, double b) { return iv_sub_ru(a, b); }
+static inline double up_mul(double a, double b) { return iv_mul_ru(a, b); }
+static inline double up_div(double a, double b) { return iv_div_ru(a, b); }
+static double dn_sqrt(double a) { return iv_sqrt_rd(a); }
+static double up_sqrt(double a) { return iv_sqrt_ru(a); }
 static double mn(double a, double b) { return a < b ? a : b; }
 static double mx(double a, double b) { return a > b ? a : b; }
 
@@ -139,7 +127,7 @@ static I itanh(I x) {
 
 /* atan at a point x, |x| <= 0.9, as an interval */
 static I atan_pt(double x) {
-    req(fabs(x) <= 0.9, "atan argument |x| <= 0.9");
+    req(iv_fabs(x) <= 0.9, "atan argument |x| <= 0.9");
     const int NT = 220;
     I xx = ipt(x), x2 = imul(xx, xx), p = xx, s = ipt(0.0);
     for (int n = 0; n < NT; n++) {
@@ -147,7 +135,7 @@ static I atan_pt(double x) {
         s = (n % 2 == 0) ? iadd(s, term) : isub(s, term);
         p = imul(p, x2);
     }
-    double ax = mx(fabs(p.lo), fabs(p.hi));
+    double ax = mx(iv_fabs(p.lo), iv_fabs(p.hi));
     double tail = up_div(ax, (double)(2 * NT + 1));
     return imk(dn_sub(s.lo, tail), up_add(s.hi, tail));
 }
@@ -157,16 +145,8 @@ static I iatan(I x) { return imk(atan_pt(x.lo).lo, atan_pt(x.hi).hi); }
 static double pow_up(double x, int n) { double r = 1.0; for (int i = 0; i < n; i++) r = up_mul(r, x); return r; }
 static double pow_dn(double x, int n) { double r = 1.0; for (int i = 0; i < n; i++) r = dn_mul(r, x); return r; }
 static I ipow(I x, int n) { return imk(pow_dn(x.lo, n), pow_up(x.hi, n)); } /* x >= 0 */
-static double root_dn(double a, int n) {
-    double c = pow(a, 1.0 / (double)n); /* candidate only */
-    while (pow_up(c, n) > a) c = nextafter(c, 0.0);
-    return c;
-}
-static double root_up(double a, int n) {
-    double c = pow(a, 1.0 / (double)n); /* candidate only */
-    while (pow_dn(c, n) < a) c = nextafter(c, INFINITY);
-    return c;
-}
+static double root_dn(double a, int n) { return iv_root_dn(a, n); }
+static double root_up(double a, int n) { return iv_root_up(a, n); }
 static I iroot(I a, int n) { return imk(root_dn(a.lo, n), root_up(a.hi, n)); }
 
 /* ---------- Gamma(1/3), Airy origin ---------- */
@@ -267,7 +247,7 @@ static double riccati(const Prof *P, double S_max, int N) {
         double rf = r_cur, pf = pmin, hf = h.lo, r_next;
         if (pf >= rf * rf) {
             double disc = 1.0 + 4.0 * hf * (rf + hf * pf);
-            r_next = (-1.0 + sqrt(disc)) / (2.0 * hf) - 1e-12;
+            r_next = (-1.0 + iv_sqrt_ru(disc)) / (2.0 * hf) - 1e-12;
             if (r_next < r_cur) r_next = r_cur;
         } else {
             r_next = rf + hf * (pf - rf * rf) - 1e-12;
@@ -289,25 +269,26 @@ static double riccati(const Prof *P, double S_max, int N) {
 
 /* ---------- output helpers ---------- */
 static void pr_lo(const char *key, double x, int comma) {
-    fesetround(FE_DOWNWARD);
+    iv_set_downward();
     printf("  \"%s\": \"%.15f\", \"%s_hex\": \"%a\"%s\n", key, x, key, x, comma ? "," : "");
-    fesetround(FE_UPWARD);
+    iv_set_upward();
 }
 static void pr_hi(const char *key, double x, int comma) {
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     printf("  \"%s\": \"%.15f\", \"%s_hex\": \"%a\"%s\n", key, x, key, x, comma ? "," : "");
 }
 static void rec_print(const char *k1, double v1lo, double v1hi, double rho, double alpha, double lead, int first) {
     /* v1lo, v1hi are decimal bin cuts printed with 3 decimals (exact k/1000 or k/100 labels) */
     printf("%s    {\"%s_lo\": \"%.3f\", \"%s_hi\": \"%.3f\", ", first ? "" : ",\n", k1, v1lo, k1, v1hi);
-    fesetround(FE_DOWNWARD);
+    iv_set_downward();
     printf("\"rho_lb\": \"%.15f\", \"alpha_lb\": \"%.15f\", ", rho, alpha);
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     printf("\"lead_ub\": \"%.15f\", \"lead_ub_hex\": \"%a\"}", lead, lead);
 }
 
 int main(void) {
-    if (fesetround(FE_UPWARD) != 0) { fprintf(stderr, "cannot set FE_UPWARD\n"); return 2; }
+    iv_init_rounding();
+    iv_init_tables();
     airy_origin();
     req(ALPHA_AIRY.lo > up_div(729011.0, 1e6) && ALPHA_AIRY.hi < dn_div(729012.0, 1e6),
         "alpha_airy in (0.729011, 0.729012)");

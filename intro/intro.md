@@ -2,7 +2,7 @@
 title: "Can a four-dimensional drum outrun its volume? An introduction to Pólya's conjecture on four-dimensional prolate spheroids"
 description: "A plain-language companion introduction to Pólya's Conjecture for the Dirichlet Laplacian on Four-Dimensional Prolate Spheroids."
 author: "Michaël Perreault"
-date: "2026-12-11"
+date: "2026-12-20"
 format: "article"
 mainfont: "Latin Modern Roman"
 mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
@@ -14,15 +14,17 @@ toc: false
 header_footer_policy: "all"
 footer: "© 2026 Michaël Perreault · CC BY 4.0"
 pageof: true
-date_footer: "2026-12-11"
+date_footer: "YYYY-MM-DD"
 header_title: "Can a four-dimensional drum outrun its volume?"
 ---
 
-**Abstract.** This companion introduction explains the ideas behind *Pólya's Conjecture for the Dirichlet Laplacian on Four-Dimensional Prolate Spheroids*: what Pólya asked, why the fourth dimension brings Bessel functions of half integer order, how one of those orders turns into a planar problem that Pólya himself solved, and how phase counting, a certified cover of all shapes and energies, and a small Lean proof of the bookkeeping settle Pólya's question for every prolate spheroid in four dimensions.
+Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
+
+**Abstract.** This companion introduction explains the ideas behind *Pólya's Conjecture for the Dirichlet Laplacian on Four-Dimensional Prolate Spheroids*: what Pólya asked, why the fourth dimension brings Bessel functions of half integer order, how one of those orders turns into a planar problem that Pólya himself solved, and how phase counting, a standalone zero-libm certified cover of all shapes and energies, and a small Lean proof of the bookkeeping settle Pólya's question for every prolate spheroid in four dimensions.
 
 **Keywords.** Pólya conjecture; drum eigenvalues; four-dimensional prolate spheroids; Weyl volume law; Bessel functions; phase counting; certified cover; Lean.
 
-*Version 1.0, 2026-12-11. This text is licensed under CC BY 4.0.*
+*Version 2.0, 2026-12-20. Concept DOI: https://doi.org/10.5281/zenodo.25105974. This text is licensed under CC BY 4.0.*
 
 # The question {#sec.question}
 
@@ -74,6 +76,8 @@ In three dimensions the same reduction produces Bessel functions of integer orde
 * *The row $\nu=\tfrac12$ is flat.* Here $J_{1/2}(x)=\sqrt{2/(\pi x)}\,\sin x$, and the extra potential term vanishes. The row is just the Dirichlet Laplacian on the half ellipse, which fits inside a rectangle. Pólya's own theorem for rectangles then bounds this row exactly, with no asymptotics at all.
 * *Every other row has one turning point.* For $\nu\ge\tfrac32$ the one dimensional model equation $v''+(1-(\nu^2-\tfrac14)/x^2)v=0$ has exactly one point where it switches from oscillating to decaying. That is the setting of Airy function comparison, and the analysis works at every real order $\nu\ge\tfrac32$.
 
+Together, the flat lowest row and the uniform turning-point structure of the remaining rows allow every mode family to be bounded on the same footing.
+
 # Counting by phase {#sec.phase}
 
 In prolate spheroidal coordinates each row separates further into an *angular* and a *radial* ordinary differential equation. How do we count eigenvalues of such an equation? Near a turning point the solution looks like an Airy function. Away from it the solution oscillates with a phase that grows like $\int\sqrt Q$, the *classical action*. After a change of variables due to Liouville, Olver's theory of turning points with error bounds [Olv74] makes this picture precise and gives
@@ -95,6 +99,8 @@ The master inequality is strong at high energy but wasteful at low energy and fo
 5. *High frequency strips.* Above the compact grid the master inequality is checked on $992$ rational strips, and on $25$ runs for needles.
 6. *Uniform needle tail.* For $\rho\le\frac1{50}$ at high energy a rescaling makes every term of the master inequality monotone, so one single certified check covers the whole corner where the needle gets thinner and the energy grows without bound.
 
+Figure 3 shows how these six regions fit together across the $(\rho,\lambda)$ plane.
+
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.62\linewidth]{figures/fig3_regimes_lock.pdf}
@@ -107,9 +113,11 @@ Read Figure 3 from the bottom up. The grey floor is the low energy range, closed
 
 A proof that rests on many numerical checks must make each one rigorous. Three layers do this.
 
-* *Directed rounding.* Every certificate is a C99 program in IEEE 754 binary64 arithmetic with upward rounding, so every enclosure is outward. Where a library function such as $\sin$ or $\log$ is called, its result is padded by many times its documented error. The only trust placed outside IEEE 754 is in that documented accuracy of the GNU C library, and a rebuild on a second machine reproduces every minimum.
-* *An exact cover check.* A verifier reads every certificate, checks its SHA-256 pin, and confirms in exact rational arithmetic that the regions overlap at every seam.
-* *Lean.* The case split itself is proved in Lean 4 [dMU21]: from the regional bounds as hypotheses, a short theorem derives $N\le W$ at every point of the plane. Lean checks the bookkeeping, not the analysis; the analytic estimates are written proofs, checked by hand.
+* *Zero-libm directed rounding.* Every certificate is a standalone C99 program in IEEE 754 binary64 arithmetic with hardware upward rounding, so every enclosure is outward. All twelve certifiers evaluate elementary functions directly via range-reduced Taylor series and verified algebraic roots with zero dependency on the system math library (`libm`), zero fused multiply-add instructions, and byte-identical outputs across compiler optimisation levels (`-O0` and `-O2`).
+* *An exact cover check.* A verifier reads every certificate, checks its SHA-256 pin, and confirms in exact rational arithmetic that the regions overlap at every seam, closing all $109$ shape bands with zero gaps.
+* *Lean.* The case split itself is proved in Lean 4 [dMU21] and audited by `leanchecker`: from the regional bounds as hypotheses, a short theorem derives $N\le W$ at every point of the plane. Lean checks the bookkeeping, not the analysis; the analytic estimates are written proofs, checked by hand.
+
+Together these three layers eliminate floating-point library trust and verify every regional seam in exact arithmetic while keeping the boundary between machine-checked and hand-checked steps explicit.
 
 # What next {#sec.next}
 

@@ -25,139 +25,90 @@
  *      - (nu^2 - 1/4)/s, s = sinh^2 mu, monotone in mu; piecewise-constant Prufer upper
  *      bound started at theta = pi/2 at the turning point (theta' = Q < 0 before it keeps
  *      theta in [0, pi/2)), or at theta = 0 at mu = 0 when nu = 1/2 (v ~ mu).
- * Compile: gcc -std=c99 -O2 -fopenmp -frounding-math -fno-fast-math -ffp-contract=off -lm;
- * objdump FMA count 0; -O2 output must be byte identical to -O0.
+ * Compile (zero libm, MT-401): gcc -std=c99 -O2 -fopenmp -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin;
+ * readelf -d libm count 0; objdump FMA count 0; -O2 output must be byte identical to -O0.
  * Usage: polya_4d5d_compact_cert <d> <out_json> | --selftest <d>
  *
  * Signed-by: mik-tf <mik-tf@noreply.invalid>
  */
 
-#pragma STDC FENV_ACCESS ON
-
-#include <fenv.h>
-#include <float.h>
-#include <math.h>
 #include <omp.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "iv_zerolibm.h"
 
 /* Certified IEEE-754 bounds on pi */
-static const double PI_LO = 3.141592653589793115997963468544185161590576171875; /* <= pi */
-static const double PI_UP = 3.141592653589793560087173318606801331043243408203; /* >= pi */
+static const double PI_LO = IV_PI_LO;
+static const double PI_UP = IV_PI_HI;
 
-/* All arithmetic helpers assume FE_UPWARD is active unless switching briefly to FE_TONEAREST for libm/IO */
-static inline double up_add(double a, double b) { return a + b; }
-static inline double dn_add(double a, double b) { return -((-a) + (-b)); }
-static inline double up_sub(double a, double b) { return a - b; }
-static inline double dn_sub(double a, double b) { return -(b - a); }
-static inline double up_mul(double a, double b) { return a * b; }
-static inline double dn_mul(double a, double b) { return -((-a) * b); }
-static inline double up_div(double a, double b) { return a / b; }           /* b > 0 */
-static inline double dn_div(double a, double b) { return -((-a) / b); }     /* b > 0 */
+/* All arithmetic helpers assume FE_UPWARD is active (zero libm, hardware rounding) */
+static inline double up_add(double a, double b) { return iv_add_ru(a, b); }
+static inline double dn_add(double a, double b) { return iv_add_rd(a, b); }
+static inline double up_sub(double a, double b) { return iv_sub_ru(a, b); }
+static inline double dn_sub(double a, double b) { return iv_sub_rd(a, b); }
+static inline double up_mul(double a, double b) { return iv_mul_ru(a, b); }
+static inline double dn_mul(double a, double b) { return iv_mul_rd(a, b); }
+static inline double up_div(double a, double b) { return iv_div_ru(a, b); }
+static inline double dn_div(double a, double b) { return iv_div_rd(a, b); }
 
-/* Self-verifying sqrt bounds (zero trust in libm rounding mode) */
-static inline double up_sqrt(double a) {
-    if (a <= 0.0) return 0.0;
-    double s = sqrt(a);
-    while (dn_mul(s, s) < a) s = nextafter(s, INFINITY);
-    return s;
-}
-
-static inline double dn_sqrt(double a) {
-    if (a <= 0.0) return 0.0;
-    double s = sqrt(a);
-    while (s > 0.0 && up_mul(s, s) > a) s = nextafter(s, 0.0);
-    return s;
-}
+static inline double up_sqrt(double a) { return iv_sqrt_ru(a); }
+static inline double dn_sqrt(double a) { return iv_sqrt_rd(a); }
 
 static int D = 4; /* dimension, 4 or 5 */
 
 /* g >= x^{2(d-1)/d}: d=4 certified via g^2 >= x^3, d=5 via g^5 >= x^8 (x >= 1) */
 static inline double up_pow_scale(double x_hi) {
-    fesetround(FE_TONEAREST);
-    double g = pow(x_hi, D == 4 ? 1.5 : 1.6);
-    fesetround(FE_UPWARD);
     double x2 = up_mul(x_hi, x_hi);
     if (D == 4) {
         double x3 = up_mul(x2, x_hi);
-        while (dn_mul(g, g) < x3) g = nextafter(g, INFINITY);
+        return iv_sqrt_ru(x3);
     } else {
         double x4 = up_mul(x2, x2), x8 = up_mul(x4, x4);
-        double g2;
-        for (;;) {
-            g2 = dn_mul(g, g);
-            if (dn_mul(dn_mul(g2, g2), g) >= x8) break;
-            g = nextafter(g, INFINITY);
-        }
+        return iv_root_up(x8, 5);
     }
-    return g;
 }
 
 /* a^2 = rho^{-2(d-1)/d}: d=4 checked via a2^2 rho^3 vs 1, d=5 via a2^5 rho^8 vs 1 */
 static inline double ipow_up(double x, int n) { double r = 1.0; for (int i = 0; i < n; i++) r = up_mul(r, x); return r; }
 static inline double ipow_dn(double x, int n) { double r = 1.0; for (int i = 0; i < n; i++) r = dn_mul(r, x); return r; }
 static inline void iv_a2_from_rho(double rho_lo, double rho_hi, double *a2_lo, double *a2_hi) {
-    double ex = (D == 4) ? -1.5 : -1.6;
     int na = (D == 4) ? 2 : 5, nr = (D == 4) ? 3 : 8;
-    fesetround(FE_TONEAREST);
-    double lo = pow(rho_hi, ex);
-    double hi = pow(rho_lo, ex);
-    fesetround(FE_UPWARD);
     double rh = ipow_up(rho_hi, nr), rl = ipow_dn(rho_lo, nr);
-    while (lo > 0.0 && up_mul(ipow_up(lo, na), rh) > 1.0) lo = nextafter(lo, 0.0);
-    while (dn_mul(ipow_dn(hi, na), rl) < 1.0) hi = nextafter(hi, INFINITY);
+    double inv_rh_dn = dn_div(1.0, rh);
+    double inv_rl_up = up_div(1.0, rl);
+    double lo = iv_root_dn(inv_rh_dn, na);
+    double hi = iv_root_up(inv_rl_up, na);
+    while (lo > 0.0 && up_mul(ipow_up(lo, na), rh) > 1.0) lo = iv_bit_dn1(lo);
+    while (dn_mul(ipow_dn(hi, na), rl) < 1.0) hi = iv_bit_up1(hi);
     *a2_lo = lo;
     *a2_hi = hi;
 }
 
-/* Padded libm trig/hyperbolic enclosures (64*DBL_EPSILON safety padding on top of glibc <= 0.51 ULP) */
+/* Certified zero-libm trig/hyperbolic enclosures (x in [0, IV_PI_HI]) */
 static inline void sin_cos_iv(double x, double *s_lo, double *s_hi, double *c_lo, double *c_hi) {
-    fesetround(FE_TONEAREST);
-    double s = sin(x);
-    double c = cos(x);
-    fesetround(FE_UPWARD);
-    const double pad = 64.0 * DBL_EPSILON;
-    *s_lo = dn_sub(s, pad);
-    *s_hi = up_add(s, pad);
-    if (*s_lo < -1.0) *s_lo = -1.0;
-    if (*s_hi > 1.0) *s_hi = 1.0;
-    *c_lo = dn_sub(c, pad);
-    *c_hi = up_add(c, pad);
-    if (*c_lo < -1.0) *c_lo = -1.0;
-    if (*c_hi > 1.0) *c_hi = 1.0;
+    iv s, c;
+    iv_sincos_pt_0_pi(x, &s, &c);
+    *s_lo = s.lo; *s_hi = s.hi;
+    *c_lo = c.lo; *c_hi = c.hi;
 }
 
 static inline void sinh_cosh_iv(double x, double *sh_lo, double *sh_hi, double *ch_lo, double *ch_hi) {
-    if (x <= 0.0) {
-        *sh_lo = 0.0; *sh_hi = 0.0;
-        *ch_lo = 1.0; *ch_hi = 1.0;
-        return;
-    }
-    fesetround(FE_TONEAREST);
-    double sh = sinh(x);
-    double ch = cosh(x);
-    fesetround(FE_UPWARD);
-    double pad_sh = up_mul(64.0 * DBL_EPSILON, up_add(1.0, sh));
-    double pad_ch = up_mul(64.0 * DBL_EPSILON, up_add(1.0, ch));
-    *sh_lo = dn_sub(sh, pad_sh);
-    if (*sh_lo < 0.0) *sh_lo = 0.0;
-    *sh_hi = up_add(sh, pad_sh);
-    *ch_lo = dn_sub(ch, pad_ch);
-    if (*ch_lo < 1.0) *ch_lo = 1.0;
-    *ch_hi = up_add(ch, pad_ch);
+    iv sh, ch;
+    iv_sinhcosh_pt(x, &sh, &ch);
+    *sh_lo = sh.lo; *sh_hi = sh.hi;
+    *ch_lo = ch.lo; *ch_hi = ch.hi;
 }
 
 /* Certified upper bound on mu_0 = asinh(sh0_hi) verified by sinh_lo(mu0_hi) >= sh0_hi */
 static inline double up_asinh(double sh0_hi) {
-    fesetround(FE_TONEAREST);
-    double m = asinh(sh0_hi);
-    fesetround(FE_UPWARD);
+    iv r = iv_asinh_pos(iv_pt(sh0_hi));
+    double m = r.hi;
     double sh_lo, sh_hi, ch_lo, ch_hi;
     sinh_cosh_iv(m, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
     while (sh_lo < sh0_hi) {
-        m = up_add(m, up_mul(64.0 * DBL_EPSILON, up_add(1.0, m)));
+        m = iv_bit_up1(m);
         sinh_cosh_iv(m, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
     }
     return m;
@@ -166,34 +117,21 @@ static inline double up_asinh(double sh0_hi) {
 /* Certified lower bound on asinh(sh_lo) verified by sinh_hi(m) <= sh_lo */
 static inline double dn_asinh(double sh_lo) {
     if (sh_lo <= 0.0) return 0.0;
-    fesetround(FE_TONEAREST);
-    double m = asinh(sh_lo);
-    fesetround(FE_UPWARD);
+    iv r = iv_asinh_pos(iv_pt(sh_lo));
+    double m = r.lo;
     double sh_l, sh_h, ch_l, ch_h;
     sinh_cosh_iv(m, &sh_l, &sh_h, &ch_l, &ch_h);
     while (m > 0.0 && sh_h > sh_lo) {
-        m = dn_sub(m, up_mul(64.0 * DBL_EPSILON, up_add(1.0, m)));
+        m = iv_bit_dn1(m);
         if (m < 0.0) { m = 0.0; break; }
         sinh_cosh_iv(m, &sh_l, &sh_h, &ch_l, &ch_h);
     }
     return m;
 }
 
-/* Certified upper bound on atan2(y, x) for y in [y_lo, y_hi] (y_lo >= 0), x in [x_lo, x_hi] */
+/* Certified zero-libm upper bound on atan2(y, x) for y in [y_lo, y_hi] (y_lo >= 0), x in [x_lo, x_hi] */
 static inline double atan2_iv_up(double y_lo, double y_hi, double x_lo, double x_hi) {
-    (void)x_hi;
-    if (y_lo < 0.0) y_lo = 0.0;
-    double y_use = (x_lo < 0.0) ? y_lo : y_hi;
-    double x_use = x_lo;
-    if (y_use <= 0.0) {
-        return (x_use >= 0.0) ? 0.0 : PI_UP;
-    }
-    fesetround(FE_TONEAREST);
-    double a = atan2(y_use, x_use);
-    fesetround(FE_UPWARD);
-    double res = up_add(a, up_mul(64.0 * DBL_EPSILON, up_add(1.0, PI_UP)));
-    if (res > PI_UP) res = PI_UP;
-    return res;
+    return iv_atan2_up(y_lo, y_hi, x_lo, x_hi);
 }
 
 /* ============================================================================
@@ -319,7 +257,7 @@ static int compute_ang_eigs_lb(int tn, int p, double c2_lo, double c2_hi, double
                                double *out_lb, int max_out) {
     /* Choose matrix dimension N safely so tail_lb > Lam_cap + 2*c2_hi + 200 */
     double target = up_add(Lam_cap, up_add(up_mul(2.0, c2_hi), 200.0));
-    int r_need = (int)ceil(sqrt(target)) + 20;
+    int r_need = (int)iv_ceil(iv_sqrt_ru(target)) + 20;
     int N = (2 * r_need - tn - 2 * p) / 4 + 12;
     if (N < 16) N = 16;
 
@@ -591,12 +529,10 @@ static inline double weyl_lb(double lam_lo) {
 /* Certified upper bound on lam_lo such that weyl_lb(lam_lo) >= target_N */
 static inline double lam_for_weyl_ge(int target_N) {
     if (target_N <= 0) return 0.0;
-    fesetround(FE_TONEAREST);
-    double lam = (D == 4) ? sqrt(64.0 * (double)target_N)
-                          : pow(112.5 * PI_UP * (double)target_N, 0.4);
-    fesetround(FE_UPWARD);
+    double lam = (D == 4) ? iv_sqrt_ru(up_mul(64.0, (double)target_N))
+                          : iv_pow_pos_pt(up_mul(up_mul(112.5, PI_UP), (double)target_N), 0.4).hi;
     while (weyl_lb(lam) < (double)target_N) {
-        lam = nextafter(lam, INFINITY);
+        lam = iv_bit_up1(lam);
     }
     return lam;
 }
@@ -668,9 +604,9 @@ static int certify_strip_recursive(double r2_lo, double r2_hi, double r1_lo, dou
     double mid_hi = up_mul(0.5, up_add(r2_lo, r1_hi));
     /* Use the EXACT binary midpoint (r2_lo + r1_hi)/2 as exact double!
      * For exactness, r2_lo <= mid <= r1_hi; left is [r2_lo, mid], right is [mid, r1_hi]! */
-    fesetround(FE_TONEAREST);
+    iv_set_nearest();
     double mid = 0.5 * (r2_lo + r1_hi);
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     (void)mid_lo; (void)mid_hi;
     if (mid <= r2_hi || mid >= r1_lo) return 0;
     if (!certify_strip_recursive(r2_lo, r2_hi, mid, mid, lam_top, depth + 1, sub_strips, total_boxes, min_margin))
@@ -685,23 +621,21 @@ static int certify_strip_recursive(double r2_lo, double r2_hi, double r1_lo, dou
  *   polya_4d5d_compact_cert <d> <q> <a> <b> <lam_top> <out_json>
  * certifies rho in [a/q, b/q] as (b-a) strips of width 1/q, each over lam in [LAM_FLOOR(d), lam_top]. */
 int main(int argc, char **argv) {
-    if (fesetround(FE_UPWARD) != 0) {
-        fprintf(stderr, "FATAL: fesetround(FE_UPWARD) failed\n");
-        return 1;
-    }
+    iv_init_rounding();
+    iv_init_tables();
     if (argc < 3) { fprintf(stderr, "usage: %s <d> --selftest | <d> <q> <a> <b> <lam_top> <out_json>\n", argv[0]); return 1; }
     D = atoi(argv[1]);
     if (D != 4 && D != 5) { fprintf(stderr, "FATAL: d must be 4 or 5\n"); return 1; }
     LAM_FLOOR = (D == 4) ? 20.36 : 26.21;
 
     if (strcmp(argv[2], "--point") == 0 && argc >= 5) {
-        fesetround(FE_TONEAREST);
+        iv_set_nearest();
         double r = atof(argv[3]), lam = atof(argv[4]);
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         int mmax = 0;
         int nub = count_prolate_ub(r, r, lam, &mmax);
         double w = weyl_lb(lam);
-        fesetround(FE_TONEAREST);
+        iv_set_nearest();
         printf("PT d=%d rho=%.6f lam=%.3f N_ub=%d W_lb=%.3f m_max=%d\n", D, r, lam, nub, w, mmax);
         return 0;
     }
@@ -715,18 +649,18 @@ int main(int argc, char **argv) {
             int mmax = 0;
             int nub = count_prolate_ub(r, r, lam, &mmax);
             double w = weyl_lb(lam);
-            fesetround(FE_TONEAREST);
+            iv_set_nearest();
             printf("PT d=%d rho=%.4f lam=%7.1f | N_ub=%7d | W_lb=%10.2f | margin=%+9.2f | m_max=%3d\n",
                    D, r, lam, nub, w, w - (double)nub, mmax);
-            fesetround(FE_UPWARD);
+            iv_set_upward();
         }
         return 0;
     }
     if (argc < 7) { fprintf(stderr, "FATAL: missing arguments\n"); return 1; }
     int Q = atoi(argv[2]), A = atoi(argv[3]), B = atoi(argv[4]);
-    fesetround(FE_TONEAREST);
+    iv_set_nearest();
     double lam_top = atof(argv[5]);
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     const char *out_json = argv[6];
     if (Q <= 0 || A <= 0 || B <= A || B > Q || B - A > 4096 || !(lam_top > LAM_FLOOR)) {
         fprintf(stderr, "FATAL: bad strip arguments\n");
@@ -738,7 +672,7 @@ int main(int argc, char **argv) {
 
     #pragma omp parallel for schedule(dynamic, 1)
     for (int i = 0; i < NS; i++) {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         int a = A + i;
         double r2_lo = dn_div((double)a, (double)Q), r2_hi = up_div((double)a, (double)Q);
         double r1_lo = dn_div((double)(a + 1), (double)Q), r1_hi = up_div((double)(a + 1), (double)Q);
@@ -752,15 +686,15 @@ int main(int argc, char **argv) {
         results[i].failed = ok ? 0 : 1;
         #pragma omp critical
         {
-            fesetround(FE_TONEAREST);
+            iv_set_nearest();
             printf("  d=%d strip [%d/%d, %d/%d] lam<=%.1f | %s | sub=%3d boxes=%6d | min_margin=%+9.2f\n",
                    D, a, Q, a + 1, Q, lam_top, ok ? "PASS" : "FAIL", sub, boxes, mm);
             fflush(stdout);
-            fesetround(FE_UPWARD);
+            iv_set_upward();
         }
     }
 
-    fesetround(FE_TONEAREST);
+    iv_set_nearest();
     int total_fail = 0, total_sub = 0, total_boxes = 0;
     double gmm = 1e30;
     for (int i = 0; i < NS; i++) {

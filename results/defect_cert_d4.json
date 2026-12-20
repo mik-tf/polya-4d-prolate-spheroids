@@ -16,7 +16,7 @@
   "A2_ok": true,
   "B_floor_lattice_max_nu": 1000000.5,
   "B_ok": true,
-  "nuB_at_nu_3_2_upper": 0.23693283191341233,
+  "nuB_at_nu_3_2_upper": 0.23693283191341231,
   "nuB_at_nu_1_2_lower": 0.33838834764831844,
   "nuB_at_nu_1_2_upper": 0.33838834764831849,
   "nu_1_2_excluded": true,

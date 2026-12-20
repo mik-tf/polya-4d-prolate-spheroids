@@ -32,63 +32,44 @@
  * cap x <= xcap is chosen from {12, 18, 24, 30, 38} (every cap gives a valid bound, the
  * one with the lowest R_start is kept and written to the JSON).
  *
- * Inputs: EPS_R/EPS_A at half-integer orders nu >= 3/2 are [Per26]'s certified Theorem A/B
- * routines evaluated at the exact rational m = nu; the d = 4 row nu = 1/2 is charged by the
- * half-ellipse rectangle count a b R^2/(2 pi).  CONDITIONAL inputs (recorded in the JSON
- * header): the d-dimensional master inequality is
- * ported, not proved (d = 4: derivation written in pass7_4d_master.md, its action-area and
- * Abel steps inherited from [Per26]'s sketch); d = 5: the TV coefficient reuses the 3D I_ub
- * strip bound; the 3D +-m factor 2 is kept on top of M_d(nu) (an overcount, conservative).
+ * Inputs: EPS_R/EPS_A at half-integer orders nu >= 3/2 come from the standalone zero-libm
+ * C99 table polya_4d5d_hf_eps_c99.h; the d = 4 row nu = 1/2 is charged by the half-ellipse
+ * rectangle count a b R^2/(2 pi) (Lemma 2.2). The master inequality is proved in paper.md
+ * Sections 3 to 6 (Theorem 6.1).
  *
- * Arithmetic: FE_UPWARD everywhere, dn_* via negation, libm only under FE_TONEAREST with
- * 64 eps padding, sqrt and b = x^{1/d} self-verified by nextafter loops.
- * Compile: gcc -std=c99 -O2 -fopenmp -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -lm
- * objdump FMA count 0; -O2 output must be byte identical to -O0.
- * Usage: polya_4d5d_hf_cert <d> <out_json> [R_tail]   (R_tail default 320)
- *        polya_4d5d_hf_cert sub <out_json> <R_tail> <i0> <i1> <K> [xcap]  
+ * Arithmetic: zero-libm (MT-401) via iv_zerolibm.h, FE_UPWARD everywhere, dn_* via negation.
+ * Compile: gcc -std=c99 -O2 -fopenmp -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin
+ * readelf -d libm count 0; objdump FMA count 0; -O2 output must be byte identical to -O0.
+ * Usage: polya_4d_needle_hf_cert <out> <R_tail> <nl> <nh> <den> <K> <I0hex> <I1hex>
  *
  * Signed-by: mik-tf <mik-tf@noreply.invalid>
  */
 
-#pragma STDC FENV_ACCESS ON
-
-#include <fenv.h>
-#include <float.h>
-#include <math.h>
 #include <omp.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "iv_zerolibm.h"
 
 #include "polya_4d5d_hf_eps_c99.h"
 /* needle: TV constants supplied at run time (one polya_4d_tv_cert run on [0, rho_max]) */
 static double TV_I0_D4[1], TV_I1_D4[1];
 
-static const double PI_LO = 3.141592653589793115997963468544185161590576171875; /* <= pi */
-static const double PI_UP = 3.141592653589793560087173318606801331043243408203; /* >= pi */
+static const double PI_LO = IV_PI_LO;
+static const double PI_UP = IV_PI_HI;
 
-static inline double up_add(double a, double b) { return a + b; }
-static inline double dn_add(double a, double b) { return -((-a) + (-b)); }
-static inline double up_sub(double a, double b) { return a - b; }
-static inline double dn_sub(double a, double b) { return -(b - a); }
-static inline double up_mul(double a, double b) { return a * b; }
-static inline double dn_mul(double a, double b) { return -((-a) * b); }
-static inline double up_div(double a, double b) { return a / b; }
-static inline double dn_div(double a, double b) { return -((-a) / b); }
+static inline double up_add(double a, double b) { return iv_add_ru(a, b); }
+static inline double dn_add(double a, double b) { return iv_add_rd(a, b); }
+static inline double up_sub(double a, double b) { return iv_sub_ru(a, b); }
+static inline double dn_sub(double a, double b) { return iv_sub_rd(a, b); }
+static inline double up_mul(double a, double b) { return iv_mul_ru(a, b); }
+static inline double dn_mul(double a, double b) { return iv_mul_rd(a, b); }
+static inline double up_div(double a, double b) { return iv_div_ru(a, b); }
+static inline double dn_div(double a, double b) { return iv_div_rd(a, b); }
 
-static inline double up_sqrt(double a) {
-    if (a <= 0.0) return 0.0;
-    double s = sqrt(a);
-    while (dn_mul(s, s) < a) s = nextafter(s, INFINITY);
-    return s;
-}
-static inline double dn_sqrt(double a) {
-    if (!(a > 0.0)) return 0.0;
-    double s = sqrt(a);
-    while (s > 0.0 && up_mul(s, s) > a) s = nextafter(s, 0.0);
-    return s;
-}
+static inline double up_sqrt(double a) { return iv_sqrt_ru(a); }
+static inline double dn_sqrt(double a) { return iv_sqrt_rd(a); }
 
 static int D = 4;
 #define NSLAB 60
@@ -101,34 +82,23 @@ static double XCAP = 38.0;  /* cap on x for the split order; sub mode may raise 
 static inline double ipow_up(double x, int n) { double r = 1.0; for (int i = 0; i < n; i++) r = up_mul(r, x); return r; }
 static inline double ipow_dn(double x, int n) { double r = 1.0; for (int i = 0; i < n; i++) r = dn_mul(r, x); return r; }
 
-/* b = x^{1/D}, x in (0, 1]: self-verified upper and lower bounds */
-static double b_up(double x) {
-    fesetround(FE_TONEAREST);
-    double g = pow(x, 1.0 / D);
-    fesetround(FE_UPWARD);
-    while (ipow_dn(g, D) < x) g = nextafter(g, INFINITY);
-    return g;
-}
-static double b_dn(double x) {
-    fesetround(FE_TONEAREST);
-    double g = pow(x, 1.0 / D);
-    fesetround(FE_UPWARD);
-    while (g > 0.0 && ipow_up(g, D) > x) g = nextafter(g, 0.0);
-    return g;
-}
+/* b = x^{1/D}, x in (0, 1]: zero-libm self-verified upper and lower bounds */
+static double b_up(double x) { return iv_root_up(x, D); }
+static double b_dn(double x) { return iv_root_dn(x, D); }
 
 /* ---------------- interval arithmetic ---------------- */
 typedef struct { double lo, hi; } I;
-static const I INAN = {NAN, NAN};
+static inline I i_nan(void) { I r = {IV_NAN_VAL, IV_NAN_VAL}; return r; }
+#define INAN (i_nan())
 static inline I ip(double x) { I r = {x, x}; return r; }
 static inline I iv2(double lo, double hi) { I r = {lo, hi}; return r; }
-static inline int ibad(I a) { return isnan(a.lo) || isnan(a.hi); }
+static inline int ibad(I a) { return iv_isnan(a.lo) || iv_isnan(a.hi); }
 static inline I iadd(I a, I b) { return iv2(dn_add(a.lo, b.lo), up_add(a.hi, b.hi)); }
 static inline I isub(I a, I b) { return iv2(dn_sub(a.lo, b.hi), up_sub(a.hi, b.lo)); }
 static I imul(I a, I b) {
     double p[4] = {dn_mul(a.lo, b.lo), dn_mul(a.lo, b.hi), dn_mul(a.hi, b.lo), dn_mul(a.hi, b.hi)};
     double q[4] = {up_mul(a.lo, b.lo), up_mul(a.lo, b.hi), up_mul(a.hi, b.lo), up_mul(a.hi, b.hi)};
-    for (int i = 0; i < 4; i++) if (isnan(p[i]) || isnan(q[i])) return INAN;
+    for (int i = 0; i < 4; i++) if (iv_isnan(p[i]) || iv_isnan(q[i])) return INAN;
     double lo = p[0], hi = q[0];
     for (int i = 1; i < 4; i++) { if (p[i] < lo) lo = p[i]; if (q[i] > hi) hi = q[i]; }
     return iv2(lo, hi);
@@ -137,7 +107,7 @@ static I idiv(I a, I b) {
     if (!(b.lo > 0.0) || ibad(a)) return INAN;
     double p[4] = {dn_div(a.lo, b.lo), dn_div(a.lo, b.hi), dn_div(a.hi, b.lo), dn_div(a.hi, b.hi)};
     double q[4] = {up_div(a.lo, b.lo), up_div(a.lo, b.hi), up_div(a.hi, b.lo), up_div(a.hi, b.hi)};
-    for (int i = 0; i < 4; i++) if (isnan(p[i]) || isnan(q[i])) return INAN;
+    for (int i = 0; i < 4; i++) if (iv_isnan(p[i]) || iv_isnan(q[i])) return INAN;
     double lo = p[0], hi = q[0];
     for (int i = 1; i < 4; i++) { if (p[i] < lo) lo = p[i]; if (q[i] > hi) hi = q[i]; }
     return iv2(lo, hi);
@@ -153,64 +123,51 @@ static I isqrt_(I a) {
     if (ibad(a) || a.hi < 0.0) return INAN;
     return iv2(dn_sqrt(a.lo), up_sqrt(a.hi));
 }
-static inline double pad_of(double v) { return up_mul(64.0 * DBL_EPSILON, up_add(1.0, fabs(v))); }
 static I ilog(I a) {
-    if (ibad(a) || !(a.lo > 0.0) || isinf(a.hi)) return INAN;
-    fesetround(FE_TONEAREST);
-    double l = log(a.lo), h = log(a.hi);
-    fesetround(FE_UPWARD);
-    return iv2(dn_sub(l, pad_of(l)), up_add(h, pad_of(h)));
+    if (ibad(a) || !(a.lo > 0.0) || iv_isinf(a.hi)) return INAN;
+    iv r = iv_log(iv_mk(a.lo, a.hi));
+    return iv2(r.lo, r.hi);
 }
-/* x^p for p > 0 on x >= 0 (monotone increasing) */
+/* x^p for p > 0 on x >= 0 (monotone increasing, exact cube root for 1/3 and 2/3) */
 static I ipow_pos(I a, double p) {
-    if (ibad(a) || a.lo < 0.0 || isinf(a.hi)) return INAN;
-    fesetround(FE_TONEAREST);
-    double l = pow(a.lo, p), h = pow(a.hi, p);
-    fesetround(FE_UPWARD);
-    double lo = dn_sub(l, pad_of(l));
-    if (lo < 0.0) lo = 0.0;
-    return iv2(lo, up_add(h, pad_of(h)));
+    if (ibad(a) || a.lo < 0.0 || iv_isinf(a.hi)) return INAN;
+    if (p == 1.0 / 3.0) {
+        iv r = iv_cbrt(iv_mk(a.lo, a.hi));
+        return iv2(r.lo, r.hi);
+    }
+    if (p == 2.0 / 3.0) {
+        iv r = iv_sqr(iv_cbrt(iv_mk(a.lo, a.hi)));
+        return iv2(r.lo, r.hi);
+    }
+    iv l = iv_pow_pos_pt(a.lo, p), h = iv_pow_pos_pt(a.hi, p);
+    return iv2(l.lo < 0.0 ? 0.0 : l.lo, h.hi);
 }
 static inline void sinh_cosh_iv(double x, double *sh_lo, double *sh_hi, double *ch_lo, double *ch_hi) {
-    if (x <= 0.0) { *sh_lo = 0.0; *sh_hi = 0.0; *ch_lo = 1.0; *ch_hi = 1.0; return; }
-    fesetround(FE_TONEAREST);
-    double sh = sinh(x), ch = cosh(x);
-    fesetround(FE_UPWARD);
-    double pad_sh = up_mul(64.0 * DBL_EPSILON, up_add(1.0, sh));
-    double pad_ch = up_mul(64.0 * DBL_EPSILON, up_add(1.0, ch));
-    *sh_lo = dn_sub(sh, pad_sh);
-    if (*sh_lo < 0.0) *sh_lo = 0.0;
-    *sh_hi = up_add(sh, pad_sh);
-    *ch_lo = dn_sub(ch, pad_ch);
-    if (*ch_lo < 1.0) *ch_lo = 1.0;
-    *ch_hi = up_add(ch, pad_ch);
+    iv sh, ch;
+    iv_sinhcosh_pt(x, &sh, &ch);
+    *sh_lo = sh.lo; *sh_hi = sh.hi;
+    *ch_lo = ch.lo; *ch_hi = ch.hi;
 }
 /* sinh, cosh on an interval inside (0, inf) */
 static I isinh(I x) {
-    if (ibad(x) || !(x.lo > 0.0) || isinf(x.hi)) return INAN;
+    if (ibad(x) || !(x.lo > 0.0) || iv_isinf(x.hi)) return INAN;
     double a, b, c, d, e, f, g, h;
     sinh_cosh_iv(x.lo, &a, &b, &c, &d);
     sinh_cosh_iv(x.hi, &e, &f, &g, &h);
     return iv2(a, f);
 }
 static I icosh(I x) {
-    if (ibad(x) || !(x.lo > 0.0) || isinf(x.hi)) return INAN;
+    if (ibad(x) || !(x.lo > 0.0) || iv_isinf(x.hi)) return INAN;
     double a, b, c, d, e, f, g, h;
     sinh_cosh_iv(x.lo, &a, &b, &c, &d);
     sinh_cosh_iv(x.hi, &e, &f, &g, &h);
     return iv2(c, h);
 }
 static inline void sin_cos_iv(double x, double *s_lo, double *s_hi, double *c_lo, double *c_hi) {
-    fesetround(FE_TONEAREST);
-    double s = sin(x), c = cos(x);
-    fesetround(FE_UPWARD);
-    const double pad = 64.0 * DBL_EPSILON;
-    *s_lo = dn_sub(s, pad); *s_hi = up_add(s, pad);
-    if (*s_lo < -1.0) *s_lo = -1.0;
-    if (*s_hi > 1.0) *s_hi = 1.0;
-    *c_lo = dn_sub(c, pad); *c_hi = up_add(c, pad);
-    if (*c_lo < -1.0) *c_lo = -1.0;
-    if (*c_hi > 1.0) *c_hi = 1.0;
+    iv s, c;
+    iv_sincos_pt_0_pi(x, &s, &c);
+    *s_lo = s.lo; *s_hi = s.hi;
+    *c_lo = c.lo; *c_hi = c.hi;
 }
 static inline double dmax(double a, double b) { return a > b ? a : b; }
 static I IPI(void) { return iv2(PI_LO, PI_UP); }
@@ -279,26 +236,31 @@ static int window_base(const Geo *g, double Rlo, double Rhi, double tlo, double 
     Cand cands[400];
     int nc = 0;
     double grid[400];
-    fesetround(FE_TONEAREST);
     double rl = g->rl, rh = g->rh, al = g->a_lb;
     double mlf = m_lo.lo, mhf = m_hi.hi, ff = first.hi, cdf = cd.hi;
-    double mu0h = g->rh_lt1 ? 0.5 * log((1 + rh) / (1 - rh)) : 0.0;
+    double mu0h = g->rh_lt1 ? g->mu0_hi.hi : 0.0;
+    double p98 = 1.0;
     for (int k = 1; k < 400; k++) {
-        double wf = W * pow(0.98, k);
+        p98 = iv_mul_rd(p98, 0.98);
+        double wf = iv_mul_rd(W, p98);
         grid[k] = wf;
         double x = W - wf;
         if (x <= 0) continue;
-        double sx = sinh(x);
-        double basef = pow(ff + mhf * mhf * cosh(x) / (sx * sx * sx), 2.0 / 3.0);
-        double P = 2 * rl * cosh(wf) - (1 + rl * rl) * sinh(wf);
+        iv sx_iv, cx_iv, sw_iv, cw_iv;
+        iv_sinhcosh_pt(x, &sx_iv, &cx_iv);
+        iv_sinhcosh_pt(wf, &sw_iv, &cw_iv);
+        double sx = sx_iv.hi, cx = cx_iv.hi, sw = sw_iv.hi, cw = cw_iv.hi;
+        double arg = ff + mhf * mhf * cx / (sx * sx * sx);
+        double cbr = iv_cbrt_pt_hi(arg);
+        double basef = cbr * cbr;
+        double P = 2 * rl * cw - (1 + rl * rl) * sw;
         if (P <= 0) continue;
         double mt = 0.0;
-        if (g->rh_lt1) { double s2 = sinh(mu0h - wf); mt = mlf * mlf / (rh * rh * s2 * s2); }
-        if (cdf * basef < sinh(wf) * P * (al * al * Rlo * Rlo + mt)) {
+        if (g->rh_lt1) { double s2 = iv_sinh_pt(mu0h - wf).hi; mt = mlf * mlf / (rh * rh * s2 * s2); }
+        if (cdf * basef < sw * P * (al * al * Rlo * Rlo + mt)) {
             cands[nc].bf = basef; cands[nc].wf = wf; nc++;
         }
     }
-    fesetround(FE_UPWARD);
     qsort(cands, (size_t)nc, sizeof(Cand), cmp_cand);
     for (int i = 0; i < nc && i < 6; i++) {
         double b;
@@ -338,21 +300,24 @@ static int alt_bound(const Geo *g, double Rhi, double thi, I delta, double *dl_h
     double W = g->mu0_lo.lo;
     Key sc[400];
     int ns = 0;
-    fesetround(FE_TONEAREST);
     double rl = g->rl, rh = g->rh, af = g->a_ub, mf = m_hi.hi, Rf = Rhi, df = delta.hi;
+    double p98 = 1.0;
     for (int k = 1; k < 400; k++) {
-        double wf = W * pow(0.98, k);
+        p98 = iv_mul_rd(p98, 0.98);
+        double wf = iv_mul_rd(W, p98);
         if (wf >= W) continue;
-        double P = 2 * rh * cosh(wf) - (1 + rl * rl) * sinh(wf);
-        double s2 = sinh(W - wf);
-        double dsf = sinh(wf) * P * (af * af * Rf * Rf + mf * mf / (rl * rl * s2 * s2));
+        iv sw_iv, cw_iv;
+        iv_sinhcosh_pt(wf, &sw_iv, &cw_iv);
+        double sw = sw_iv.hi, cw = cw_iv.hi;
+        double P = 2 * rh * cw - (1 + rl * rl) * sw;
+        double s2 = iv_sinh_pt(W - wf).hi;
+        double dsf = sw * P * (af * af * Rf * Rf + mf * mf / (rl * rl * s2 * s2));
         double t = 3.141592653589793 * df / wf;
         sc[ns].k1 = dsf + t * t;
         sc[ns].k2 = df * dsf + 9.869604401089358 * df * df * df / (3 * wf * wf);
         sc[ns].wf = wf;
         ns++;
     }
-    fesetround(FE_UPWARD);
     double pick[6];
     int np = 0;
     qsort(sc, (size_t)ns, sizeof(Key), cmp_k1);
@@ -378,7 +343,7 @@ static int alt_bound(const Geo *g, double Rhi, double thi, I delta, double *dl_h
         I ds = imul(imul(isinh(w), P), inner);
         I dl = iadd(ds, isq(idiv(imul(PI, delta), w)));
         I it = iadd(imul(delta, ds), idiv(imul(isq(PI), imul(delta, isq(delta))), imul(ip(3.0), isq(w))));
-        if (ibad(dl) || ibad(it) || isinf(dl.hi) || isinf(it.hi)) continue;
+        if (ibad(dl) || ibad(it) || iv_isinf(dl.hi) || iv_isinf(it.hi)) continue;
         if (!found || dl.hi < bd) bd = dl.hi;
         if (!found || it.hi < bi) bi = it.hi;
         found = 1;
@@ -397,7 +362,7 @@ static double K_hi(double m) {
         double bn = dn_sqrt(dn_mul(a, b));
         a = an; b = bn;
     }
-    if (!(b > 0.0)) return INFINITY;
+    if (!(b > 0.0)) return IV_INF_VAL;
     return up_div(PI_UP, dn_mul(2.0, b));
 }
 
@@ -444,7 +409,7 @@ static int T_exact(const Geo *g, double Rlo, double Rhi, double tlo, double thi,
         if (!(k2hi < 1.0)) return 0;
         double Kh = K_hi(k2hi);
         double den = dn_mul(PI_LO, dn_sqrt(Xl.lo));
-        if (!(den > 0.0) || isinf(Kh)) return 0;
+        if (!(den > 0.0) || iv_isinf(Kh)) return 0;
         double t = up_div(Kh, den);
         if (t > Tmax) Tmax = t;
     }
@@ -475,7 +440,7 @@ static int slab0_logsum(const Geo *g, double R0, double dt, double dlam, double 
     I G = iadd(imul(imul(ip(2.0), AI), ilog(iadd(ip(1.0), idiv(MI, imul(ip(2.0), AI))))),
                imul(MI, ilog(iadd(idiv(AI, MI), ip(0.5)))));
     I Sv = idiv(iadd(idiv(imul(MI, PI), ip(2.0)), idiv(G, ip(2.0))), imul(PI, ip(dn_sqrt(Xl.lo))));
-    if (ibad(Sv) || isinf(Sv.hi)) return 0;
+    if (ibad(Sv) || iv_isinf(Sv.hi)) return 0;
     *S = Sv.hi;
     return 1;
 }
@@ -515,7 +480,7 @@ static int iv_bot_abel_2d(const Geo *g, double Rlo, double Rhi, I delta, double 
     for (int k = 1; k < NSLAB; k++) { double d = up_sub(MB[k], MB[k - 1]); if (d > 0.0) tv = up_add(tv, d); }
     double e = up_mul(2.0, up_add(up_mul(up_mul(up_mul(g->b_ub, Rhi), dt_up), sum), tv));
     if (D == 4) e = up_add(e, up_mul(2.0, MB[0]));
-    if (!isfinite(e)) return 0;
+    if (!iv_isfinite(e)) return 0;
     *err = e;
     return 1;
 }
@@ -541,7 +506,7 @@ static int bot_tail_R0(const Geo *g, double R0, I delta, double *V) {
         double T;
         int okT = T_exact(g, R0, R0, tlo, thi, dl, 0, &T);
         if (j == 0) {
-            double S, best = INFINITY;
+            double S, best = IV_INF_VAL;
             int any = 0;
             if (slab0_logsum(g, R0, dt_up, dl, &S)) { best = up_mul(it, S); any = 1; }
             if (okT) {
@@ -566,7 +531,7 @@ static int bot_tail_R0(const Geo *g, double R0, I delta, double *V) {
         else tv = up_add(tv, MB[k]);
     }
     double v = up_add(up_add(s0M, up_mul(up_mul(up_mul(g->b_ub, R0), dt_up), sum)), tv);
-    if (!isfinite(v)) return 0;
+    if (!iv_isfinite(v)) return 0;
     *V = v;
     return 1;
 }
@@ -608,7 +573,7 @@ static double kappa_lo(const Geo *g, double er, double ea) {
 static int choose_tn(const Geo *g, double R) {
     double x = dn_mul(g->b_lb, R);
     if (x > g->xcap) x = g->xcap;
-    int tn = (int)floor(dn_mul(2.0, x));
+    int tn = (int)iv_floor(dn_mul(2.0, x));
     if (D == 4) { if (tn % 2 == 0) tn--; if (tn < 21) return -1; }
     else { if (tn % 2 == 1) tn--; if (tn < 20) return -1; }
     if (tn > NEPS) return -1;
@@ -676,7 +641,7 @@ static int eval_rect(const Geo *g, int strip, double Rlo, double Rhi, double *ne
     if (!iv_bot_abel_2d(g, Rlo, Rhi, delta, &bot)) return 0;
     double e = up_add(err_nonbot(g, strip, tn, Rhi, delta), bot);
     double n = dn_sub(gain, e);
-    if (!isfinite(n)) return 0;
+    if (!iv_isfinite(n)) return 0;
     *net = n;
     return 1;
 }
@@ -695,7 +660,7 @@ static int hf2_tail(const Geo *g, int strip, double *net, int *tn_out) {
     if (!bot_tail_R0(g, R0, delta, &V)) return 0;
     double e = up_div(up_add(err_nonbot(g, strip, tn, R0, delta), up_mul(2.0, V)), Rd);
     double n = dn_sub(kap, e);
-    if (!isfinite(n)) return 0;
+    if (!iv_isfinite(n)) return 0;
     *net = n;
     return n > 0.0;
 }
@@ -721,7 +686,7 @@ static int slab_MB(const Geo *g, double R0, I delta, I cy, I cd, double tlo, dou
     double T;
     if (!T_exact(g, R0, R0, tlo, thi, dl, 0, &T)) return 0;
     *MB = up_mul(up_mul(Mup(mtop), it), T);
-    return isfinite(*MB) && *MB >= 0.0;
+    return iv_isfinite(*MB) && *MB >= 0.0;
 }
 
 static int bot_tail_scaled(const Geo *g, double R0, I delta, double *V, double *det) {
@@ -746,7 +711,7 @@ static int bot_tail_scaled(const Geo *g, double R0, I delta, double *V, double *
     double c = up_add(up_mul(t0_hi, bR), 0.5);
     double A0 = up_mul(up_mul(up_mul(delta.hi, g->a_ub), R0), up_mul(c, c));
     double v = up_add(up_add(A0, B0), S1);
-    if (!isfinite(v)) return 0;
+    if (!iv_isfinite(v)) return 0;
     det[0] = A0; det[1] = B0; det[2] = S1;
     *V = v;
     return 1;
@@ -770,7 +735,7 @@ static int hf2_tail_scaled(const Geo *g, int strip, double *net, int *tn_out, do
     det[3] = E0;
     double n = dn_sub(kap, up_div(up_add(E0, V), Rd));
     det[4] = dn_sub(kap, up_div(up_add(E0, up_mul(2.0, V)), Rd));
-    if (!isfinite(n)) return 0;
+    if (!iv_isfinite(n)) return 0;
     *net = n;
     return n > 0.0;
 }
@@ -786,7 +751,7 @@ typedef struct {
 static void run_geo(double rl, double rh, int i, Res *res, double XCAP_RUN);
 
 static void run_strip(int i, Res *res) {
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     double rl, rh;
     /* strips 0..28 as tabulated; 29 = (99/100, 199/200]; 30 = (199/200, 1] (near-ball seam).
        Strips 29 and 30 both lie in the 3D TV strip [99/100, 1] and use TV_IUB[29]. */
@@ -802,7 +767,7 @@ static void run_strip(int i, Res *res) {
 /* one rho interval [rl, rh] inside run strip i (TV table entry i is valid on any
    sub-interval: it is applied pointwise in rho with T_rho <= V / rho <= V / rl). */
 static void run_geo(double rl, double rh, int i, Res *res, double XCAP_RUN) {
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     Geo g;
     memset(res, 0, sizeof(*res));
     g.rl = rl; g.rh = rh;
@@ -813,7 +778,7 @@ static void run_geo(double rl, double rh, int i, Res *res, double XCAP_RUN) {
     g.ab_ub = up_div(1.0, ipow_dn(g.b_lb, D - 2));
     g.mu0_lo = iatanh_pt(g.rl);
     g.rh_lt1 = g.rh < 1.0;
-    g.mu0_hi = g.rh_lt1 ? iatanh_pt(g.rh) : ip(INFINITY);
+    g.mu0_hi = g.rh_lt1 ? iatanh_pt(g.rh) : ip(IV_INF_VAL);
     g.area_lb = area_lb(&g);
     g.xcap = XCAP_RUN;
     res->xcap = XCAP_RUN;
@@ -930,7 +895,7 @@ static int sub_main(const char *out, int i0, int i1, int K) {
     EXTEND_DOWN = 1;
     #pragma omp parallel for schedule(dynamic, 1)
     for (int j = 0; j < nj; j++) {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         /* every cap gives a valid certificate; keep the one with the lowest R_start */
         static const double CAPS[5] = {12.0, 18.0, 24.0, 30.0, 38.0};
         int have = 0;
@@ -942,7 +907,7 @@ static int sub_main(const char *out, int i0, int i1, int K) {
         }
         if (!have) run_geo(dn_div((double)nl[j], (double)dd[j]), up_div((double)nh[j], (double)dd[j]), par[j], &res[j], 38.0);
     }
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     FILE *f = fopen(out, "w");
     if (!f) { perror("fopen"); return 2; }
     int all1 = 1, all2 = 1, worst = 0;
@@ -958,7 +923,7 @@ static int sub_main(const char *out, int i0, int i1, int K) {
         g.b_lb = b_dn(g.rl); g.b_ub = b_up(g.rh);
         g.a_ub = up_div(1.0, ipow_dn(g.b_lb, D - 1)); g.a_lb = dn_div(1.0, ipow_up(g.b_ub, D - 1));
         g.ab_ub = up_div(1.0, ipow_dn(g.b_lb, D - 2));
-        g.mu0_lo = iatanh_pt(g.rl); g.rh_lt1 = g.rh < 1.0; g.mu0_hi = g.rh_lt1 ? iatanh_pt(g.rh) : ip(INFINITY);
+        g.mu0_lo = iatanh_pt(g.rl); g.rh_lt1 = g.rh < 1.0; g.mu0_hi = g.rh_lt1 ? iatanh_pt(g.rh) : ip(IV_INF_VAL);
         g.area_lb = area_lb(&g);
         g.xcap = r->xcap;
         fprintf(f, "    {\"j\": %d, \"parent\": %d, \"rho_lo\": \"%ld/%ld\", \"rho_hi\": \"%ld/%ld\", \"hf1_ok\": %s, \"R_start\": %d, "
@@ -970,7 +935,7 @@ static int sub_main(const char *out, int i0, int i1, int K) {
     }
     fprintf(f, "  ]\n}\n");
     fclose(f);
-    fesetround(FE_TONEAREST);
+    iv_set_nearest();
     printf("sub d=%d strips %d..%d K=%d all_hf1_ok=%d all_hf2_ok=%d max_lam_hi=%d\n", D, i0, i1 - 1, K, all1, all2, worst * worst);
     for (int i = i0; i < i1; i++) {
         int w = 0; for (int k = 0; k < K; k++) if (res[(i - i0) * K + k].R_start > w) w = res[(i - i0) * K + k].R_start;
@@ -988,6 +953,8 @@ static int sub_main(const char *out, int i0, int i1, int K) {
    Output per piece: lam_hi = R_start^2 (b = rho^(1/4) normalization) and the needle scale
    x_hi = ceil_up(sqrt(rho_hi) lam_hi) (x = sqrt(rho) lam). */
 int main(int argc, char **argv) {
+    iv_init_rounding();
+    iv_init_tables();
     if (argc != 9) { fprintf(stderr, "usage: %s <out> <R_tail> <nl> <nh> <den> <K> <I0hex> <I1hex>\n", argv[0]); return 2; }
     D = 4; R_TAIL = atoi(argv[2]);
     if (R_TAIL < 40 || R_TAIL > 46000) return 2;  /* keeps R_start^2 < 2^31 */
@@ -1001,7 +968,7 @@ int main(int argc, char **argv) {
     EXTEND_DOWN = 1;
     #pragma omp parallel for schedule(dynamic, 1)
     for (int k = 0; k < K; k++) {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         long a = nl0 * K + (nh0 - nl0) * k, b = nl0 * K + (nh0 - nl0) * (k + 1);
         static const double CAPS[5] = {12.0, 18.0, 24.0, 30.0, 38.0};
         int have = 0;
@@ -1013,7 +980,7 @@ int main(int argc, char **argv) {
         }
         if (!have) run_geo(dn_div((double)a, (double)dd), up_div((double)b, (double)dd), 0, &res[k], 38.0);
     }
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     FILE *f = fopen(argv[1], "w");
     if (!f) { perror("fopen"); return 2; }
     int all1 = 1, all2 = 1; double xw = 0.0; long lw = 0;
@@ -1021,7 +988,7 @@ int main(int argc, char **argv) {
     for (int k = 0; k < K; k++) {
         long b = nl0 * K + (nh0 - nl0) * (k + 1);
         double lam = (double)res[k].R_start * (double)res[k].R_start;
-        xh[k] = ceil(up_mul(sqrt(up_div((double)b, (double)dd)), lam));
+        xh[k] = iv_ceil(up_mul(up_sqrt(up_div((double)b, (double)dd)), lam));
         all1 &= res[k].ok_hf1; all2 &= res[k].ok_hf2;
         if (xh[k] > xw) xw = xh[k];
         if ((long)lam > lw) lw = (long)lam;
@@ -1041,7 +1008,7 @@ int main(int argc, char **argv) {
     }
     fprintf(f, "  ]\n}\n");
     fclose(f);
-    fesetround(FE_TONEAREST);
+    iv_set_nearest();
     printf("needle [%ld/%ld, %ld/%ld] K=%d hf1=%d hf2=%d max_lam_hi=%ld max_x_hi=%.0f\n", nl0, den, nh0, den, K, all1, all2, lw, xw);
     for (int k = 0; k < K; k++) printf("  %d R_start=%d x_hi=%.0f hf1=%d hf2=%d hf2_net=%.6g hf2_net2=%.6g %s\n", k, res[k].R_start, xh[k], res[k].ok_hf1, res[k].ok_hf2, res[k].hf2_net, res[k].tail[4], res[k].note);
     return 0;

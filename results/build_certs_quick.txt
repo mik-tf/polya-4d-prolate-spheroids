@@ -1,36 +1,41 @@
-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
-build polya_4d5d_compact_cert -O0 fma_count=0
-build polya_4d5d_compact_cert -O2 fma_count=0
-build polya_4d5d_eps_c99 -O0 fma_count=0
-build polya_4d5d_eps_c99 -O2 fma_count=0
-build polya_4d5d_hf_cert -O0 fma_count=0
-build polya_4d5d_hf_cert -O2 fma_count=0
-build polya_4d5d_pillars_cert -O0 fma_count=0
-build polya_4d5d_pillars_cert -O2 fma_count=0
-build polya_4d_defect_cert -O0 fma_count=0
-build polya_4d_defect_cert -O2 fma_count=0
-build polya_4d_hf3_needle_cert -O0 fma_count=0
-build polya_4d_hf3_needle_cert -O2 fma_count=0
-build polya_4d_lemma35_windows_cert -O0 fma_count=0
-build polya_4d_lemma35_windows_cert -O2 fma_count=0
-build polya_4d_lemma36_riccati_cert -O0 fma_count=0
-build polya_4d_lemma36_riccati_cert -O2 fma_count=0
-build polya_4d_lemma37_angular_floor_cert -O0 fma_count=0
-build polya_4d_lemma37_angular_floor_cert -O2 fma_count=0
-build polya_4d_needle_hf_cert -O0 fma_count=0
-build polya_4d_needle_hf_cert -O2 fma_count=0
-build polya_4d_prop34_osc_cert -O0 fma_count=0
-build polya_4d_prop34_osc_cert -O2 fma_count=0
-build polya_4d_tv_cert -O0 fma_count=0
-build polya_4d_tv_cert -O2 fma_count=0
-run polya_4d_lemma35_windows_cert_ O0==O2 stdout identical (1349 bytes)
-run polya_4d_lemma36_riccati_cert_ O0==O2 stdout identical (49678 bytes)
-run polya_4d_lemma37_angular_floor_cert_ O0==O2 stdout identical (1426 bytes)
-run polya_4d5d_eps_c99_ O0==O2 stdout identical (16025 bytes)
-run polya_4d_tv_cert_--selftest O0==O2 stdout identical (769 bytes)
-run polya_4d_hf3_needle_cert_ O0==O2 stdout identical (2642 bytes)
-run polya_4d_defect_cert_ O0==O2 stdout identical (819 bytes)
-run polya_4d5d_pillars_cert_4 O0==O2 stdout identical (4441 bytes)
-run polya_4d5d_pillars_cert_5 O0==O2 stdout identical (4269 bytes)
-run polya_4d5d_compact_cert_4_--selftest O0==O2 stdout identical (752 bytes)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+build polya_4d5d_compact_cert -O0 FMA=0 libm=0
+build polya_4d5d_compact_cert -O2 FMA=0 libm=0
+build polya_4d5d_eps_c99 -O0 FMA=0 libm=0
+build polya_4d5d_eps_c99 -O2 FMA=0 libm=0
+build polya_4d5d_hf_cert -O0 FMA=0 libm=0
+build polya_4d5d_hf_cert -O2 FMA=0 libm=0
+build polya_4d5d_pillars_cert -O0 FMA=0 libm=0
+build polya_4d5d_pillars_cert -O2 FMA=0 libm=0
+build polya_4d_defect_cert -O0 FMA=0 libm=0
+build polya_4d_defect_cert -O2 FMA=0 libm=0
+build polya_4d_hf3_needle_cert -O0 FMA=0 libm=0
+build polya_4d_hf3_needle_cert -O2 FMA=0 libm=0
+build polya_4d_lemma35_windows_cert -O0 FMA=0 libm=0
+build polya_4d_lemma35_windows_cert -O2 FMA=0 libm=0
+build polya_4d_lemma36_riccati_cert -O0 FMA=0 libm=0
+build polya_4d_lemma36_riccati_cert -O2 FMA=0 libm=0
+build polya_4d_lemma37_angular_floor_cert -O0 FMA=0 libm=0
+build polya_4d_lemma37_angular_floor_cert -O2 FMA=0 libm=0
+build polya_4d_needle_hf_cert -O0 FMA=0 libm=0
+build polya_4d_needle_hf_cert -O2 FMA=0 libm=0
+build polya_4d_prop34_osc_cert -O0 FMA=0 libm=0
+build polya_4d_prop34_osc_cert -O2 FMA=0 libm=0
+build polya_4d_tv_cert -O0 FMA=0 libm=0
+build polya_4d_tv_cert -O2 FMA=0 libm=0
+run polya_4d_lemma35_windows_cert_ -O0 == -O2 stdout identical (1349 bytes, sha256=e931647088afbdc7d6e2463005e53fe31de4ef87a5c2b436159c96805bbc6ee4)
+run polya_4d_lemma36_riccati_cert_ -O0 == -O2 stdout identical (49673 bytes, sha256=bc65700bcaab0b30703b28aa04b8ceda27809404133cf7b22c2e60939ccf860d)
+run polya_4d_lemma37_angular_floor_cert_ -O0 == -O2 stdout identical (1426 bytes, sha256=0156dad4f217b5d6b9f61105dc13135134df31a9f6b88b93dd2b2f254a1197a6)
+run polya_4d5d_eps_c99_ -O0 == -O2 stdout identical (16025 bytes, sha256=40cf8b448a6842ecfc67be509ba0b86b286cefb6d3ce1dac77258ff1de332b36)
+run polya_4d_tv_cert_--selftest -O0 == -O2 stdout identical (769 bytes, sha256=0b90f75a572f167d6247c4c0dd85dd6efa6598c2e3a096f8b39fd8dbb4a9f753)
+run polya_4d_hf3_needle_cert_ -O0 == -O2 stdout identical (2645 bytes, sha256=83c54cb1a2cdfb240bf840970f506a59d6b64e0838be1b8656142195a740fc85)
+run polya_4d_defect_cert_ -O0 == -O2 stdout identical (815 bytes, sha256=3ce6efbd6bce2caff53095f0cc5bb1ed44fb50ae9b2b36b74e86a3c9ae3a707d)
+run polya_4d5d_pillars_cert_4 -O0 == -O2 stdout identical (4435 bytes, sha256=34a8dd1aa8aaabe6ff689df7a7d1a12a5cf439327dad1df5409b36c933d6e20c)
+run polya_4d5d_pillars_cert_5 -O0 == -O2 stdout identical (4268 bytes, sha256=a86a3a1b1535780cef85e6809689737eea31e8fe879b932b1bd48011b9de5a7f)
+run polya_4d5d_compact_cert_4_--selftest -O0 == -O2 stdout identical (752 bytes, sha256=1598956351f5b6309442f961f752a58538b342c49c5cb2ebd36402e092d78893)
+run polya_4d_prop34_osc_cert_--selftest -O0 == -O2 stdout identical (128 bytes, sha256=7dd05e09c48d802ad770b99d2c694b2b0b3de076a596338b1b0d8afba4220e6e)
+run polya_4d5d_hf_cert_4_hf4_quick_json -O0 == -O2 stdout identical (1859 bytes, sha256=39ff82cc4677f258f9d960c7a0a3679461cf7957b775325c20f6699dc6bd7ec8)
+run polya_4d_needle_hf_cert_needle_quick_json_4000_1_2_100_1_0x1_f4c1c4547033fp+0_0x1_7c3b11256c77ap-1 -O0 == -O2 stdout identical (152 bytes, sha256=e67898896176b29511e935f558e941eeb51de4655e016cd9922c6cdc04c2ac4d)
+file hf4_quick.json O0==O2 identical
+file needle_quick.json O0==O2 identical
 BUILD_CERTS (--quick): ALL PASS

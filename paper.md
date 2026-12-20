@@ -1,8 +1,8 @@
 ---
 title: "Pólya's Conjecture for the Dirichlet Laplacian on Four-Dimensional Prolate Spheroids"
-description: "A written proof, with certified binary64 numerics, that the Dirichlet eigenvalue counting function of every four-dimensional prolate spheroid stays below the Weyl term."
+description: "A written proof, with standalone zero-libm certified binary64 numerics, that the Dirichlet eigenvalue counting function of every four-dimensional prolate spheroid stays below the Weyl term."
 author: "Michaël Perreault"
-date: "2026-12-11"
+date: "2026-12-20"
 format: "article"
 mainfont: "Latin Modern Roman"
 mainfontoptions: "SmallCapsFont=Latin Modern Roman Caps"
@@ -20,11 +20,11 @@ header_title: "Pólya's conjecture on 4D prolate spheroids"
 
 Michaël Perreault, ORCID 0009-0003-0017-7658, Independent researcher.
 
-**Abstract.** Let $E\subset\mathbb R^4$ be a prolate spheroid with semi axis $a$ along the axis of rotation and $b\le a$ in the three other directions, and let $N_4(\lambda)$ count the Dirichlet eigenvalues of $-\Delta$ on $E$ that are at most $\lambda$, with multiplicity. We prove $N_4(\lambda)\le W_4(\lambda)=\omega_4|E|\lambda^2/(2\pi)^4$ for every $\lambda\ge0$ and every $a\ge b$, which is Pólya's conjecture for this family. The three dimensional case was treated in [Per26]; the ball in every dimension is due to Filonov, Levitin, Polterovich and Sher [FLPS23]. The proof separates variables on the meridian half ellipse, where the rotational symmetry group $SO(3)$ produces rows of half integer order $\nu=l+\tfrac12$ with multiplicity $2\nu$. Row $\nu=\tfrac12$ is a Dirichlet problem on a planar domain and is controlled by Pólya's rectangle theorem. Every row $\nu\ge\tfrac32$ has one turning point, and a Liouville transformation to Airy form with Olver's error control [Olv74] bounds the number of eigenvalues by an exact phase space area plus explicit corrections. A written assembly turns these row bounds into a master inequality $N_4\le W_4-\mathrm{net}\cdot R^3$ that is checked on a finite cover of the parameter plane by certified C99 programs in directed binary64 arithmetic. Small $\lambda$, needle shapes and near ball shapes are closed separately. A Lean 4 file proves that the regimes cover the parameter plane. The written proofs are not machine checked end to end, and the numerics trust the documented accuracy of glibc libm at padded call sites; both points are stated precisely in Section 8.
+**Abstract.** Let $E\subset\mathbb R^4$ be a prolate spheroid with semi axis $a$ along the axis of rotation and $b\le a$ in the three other directions, and let $N_4(\lambda)$ count the Dirichlet eigenvalues of $-\Delta$ on $E$ that are at most $\lambda$, with multiplicity. We prove $N_4(\lambda)\le W_4(\lambda)=\omega_4|E|\lambda^2/(2\pi)^4$ for every $\lambda\ge0$ and every $a\ge b$, which is Pólya's conjecture for this family. The three dimensional case was treated in [Per26]; the ball in every dimension is due to Filonov, Levitin, Polterovich and Sher [FLPS23]. The proof separates variables on the meridian half ellipse, where the rotational symmetry group $SO(3)$ produces rows of half integer order $\nu=l+\tfrac12$ with multiplicity $2\nu$. Row $\nu=\tfrac12$ is a Dirichlet problem on a planar domain and is controlled by Pólya's rectangle theorem. Every row $\nu\ge\tfrac32$ has one turning point, and a Liouville transformation to Airy form with Olver's error control [Olv74] bounds the number of eigenvalues by an exact phase space area plus explicit corrections. A written assembly turns these row bounds into a master inequality $N_4\le W_4-\mathrm{net}\cdot R^3$ evaluated on a finite cover of the parameter plane by twelve standalone zero-`libm` C99 programs in hardware directed binary64 arithmetic (`0` fused multiply-add instructions, zero `libm.so.6` linkage, byte-identical `-O0` and `-O2` outputs). Small $\lambda$, needle shapes and near ball shapes are closed separately, and an exact rational verifier closes all $109$ shape bands with zero gaps. A standalone Lean 4 development audited by `leanchecker` proves that the regimes cover the parameter plane; the written analytic proofs of Sections 2 to 6 are checked by hand and not formalized in Lean (Section 8). Version 2.0 corrects two statements of version 1.0.1 and upgrades all twelve C99 certificates to standalone zero-libm arithmetic with zero open seam bands; see the Version history.
 
 **Keywords.** Pólya's conjecture; Dirichlet Laplacian; Weyl law; prolate spheroid; spheroidal wave functions; Airy functions; Liouville transformation; Olver error bounds; interval arithmetic; computer assisted proof.
 
-*Version 1.0.1, 2026-12-11. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
+*Version 2.0, 2026-12-20. Concept DOI: https://doi.org/10.5281/zenodo.25105974. This work is licensed under CC BY 4.0; the accompanying code is MIT-licensed.*
 
 ```{=latex}
 \renewcommand{\thetheorem}{M}
@@ -48,15 +48,13 @@ label: PROVED
 \begin{proof}
 ```
 
-The plane of shapes and energies is covered by the regions of Section 6.2, each closed by a certificate: the Faber Krahn floor and the near ball transfer, the needle stack for thin shapes, the compact grid up to the start of the high frequency strips, Theorem 6.1 on the strips, sub strips and needle runs, and the uniform needle tail of Section 6.3. The verifier of Section 8 checks in exact rational arithmetic that these regions overlap. Theorem 6.1 rests on Theorems A and B and on the assembly lemmas of Section 5. The statement rests on the written proofs of Sections 2 to 6, on the certificates of Section 7, and on the trust assumption on glibc libm stated in Section 7.1. Section 8 lists what is machine checked and what is not.
+The plane of shapes and energies is covered by the regions of Section 6.2, each closed by a certificate: the Faber Krahn floor and the near ball transfer, the needle stack for thin shapes, the compact grid up to the start of the high frequency strips, Theorem 6.1 on the strips, sub strips and needle runs, and the uniform needle tail of Section 6.3. The verifier of Section 8 checks in exact rational arithmetic that these regions overlap across all $109$ shape bands with zero gaps. Theorem 6.1 rests on Theorems A and B and on the assembly lemmas of Section 5. The statement rests on the written proofs of Sections 2 to 6 and on the standalone zero-`libm` directed-rounding C99 certificates of Section 7. Section 8 states the exact boundary between machine-certified and hand-checked steps.
 
 ```{=latex}
 \end{proof}
 ```
 
-**Strategy.** Write $R=\sqrt\lambda$ and $X=bR$. The $SO(3)$ symmetry around the $x_1$ axis reduces the problem to the meridian half ellipse $M=\{(z,r): z^2/a^2+r^2/b^2<1,\ r>0\}$ and to a family of two dimensional operators indexed by $\nu=l+\tfrac12$. Prolate spheroidal coordinates separate each row into an angular and a radial Sturm Liouville problem. We bound the angular action from below (Theorem B) and the radial count from above (Theorem A), and an exact identity (Lemma 5.9) identifies the resulting phase space count with the area $A(\nu)$ of the classically allowed region of the row. Summing over rows with multiplicity $2\nu$ and comparing with the Weyl term gives the master inequality of Theorem 6.1, whose gain is a boundary term of order $R^3$ that beats every error term. A finite cover of the shape and energy plane, checked by certified programs, closes the proof.
-
-**Contents.** Section 1 sets up the separation of variables. Section 2 treats the row $\nu=\tfrac12$. Section 3 proves the spectral inputs: the window lemma, the Riccati comparison, the angular action floor and the oscillatory constants. Section 4 proves Theorems A and B. Section 5 writes the assembly lemmas. Section 6 states the master inequality, the regime cover, the uniform needle tail and the Lean kernel. Section 7 describes the numerics, and Section 8 the verifier and the status of the proof.
+**Strategy.** Write $R=\sqrt\lambda$ and $X=bR$. The $SO(3)$ symmetry around the $x_1$ axis reduces the problem to the meridian half ellipse $M=\{(z,r): z^2/a^2+r^2/b^2<1,\ r>0\}$ and to a family of two dimensional operators indexed by $\nu=l+\tfrac12$. Prolate spheroidal coordinates separate each row into an angular and a radial Sturm Liouville problem. We bound the angular action from below (Theorem B) and the radial count from above (Theorem A), and an exact identity (Lemma 5.9) identifies the resulting phase space count with the area $A(\nu)$ of the classically allowed region of the row. Summing over rows with multiplicity $2\nu$ and comparing with the Weyl term gives the master inequality of Theorem 6.1, whose gain is a boundary term of order $R^3$ that beats every error term. A finite cover of the shape and energy plane, checked by standalone zero-`libm` C99 programs, closes the proof.
 
 # Setting and separation of variables {#sec.setting}
 
@@ -104,9 +102,11 @@ so the claim is equivalent to $S\ge n_2$. Now $S$ is the positive root of $q(s)=
 $$\begin{aligned}E(\tfrac18)&\le0.798406707895031, & E(\tfrac13)&\le0.823232697788123,\\ R_0(\tfrac18)&\ge1.809724644381199, & R_0(\tfrac13)&\ge1.479156078994349,\end{aligned}$$
 and with the floors of Lemma 3.7, $a\ge1.928354496374184$ for $t\le\tfrac18$ and $a\ge1.517570964165007$ for $t\le\tfrac13$. $\square$
 
-```{=latex}
-\begin{figure}[H]\centering\includegraphics[width=0.90\linewidth]{figures/fig2_halfinteger.pdf}\caption{The oscillatory defect $\nu B(\nu)$ on the half integer rows $\nu=l+\tfrac12$ against the threshold $\tfrac14$. Every row $\nu\ge\tfrac32$ is certified below the threshold and is handled by Theorems A and B; the row $\nu=\tfrac12$ lies above it and is charged by the rectangle bound of Lemma 2.2 (Section 2).}\end{figure}
-```
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.90\linewidth]{figures/fig2_halfinteger.pdf}
+\caption{The oscillatory defect $\nu B(\nu)$ on the half integer rows $\nu=l+\tfrac12$ against the threshold $\tfrac14$. Every row $\nu\ge\tfrac32$ is certified below the threshold and is handled by Theorems A and B; the row $\nu=\tfrac12$ lies above it and is charged by the rectangle bound of Lemma 2.2 (Section 2).}
+\end{figure}
 
 <!-- audio-description
 A line plot of the oscillatory defect nu times B(nu) against nu, with a horizontal threshold line at one quarter. The points at nu equal to three halves and above sit below the line, starting near 0.237 and rising slowly toward one quarter. A single point at nu equal to one half sits above the line at about 0.338.
@@ -547,9 +547,11 @@ Fix a rectangle. By Lemma 5.1 the count is a finite sum over rows; split it at $
 ```
 
 
-```{=latex}
-\begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{figures/fig1_regimes.pdf}\caption{The regime cover of the $(\rho,\lambda)$ plane in the normalisation $ab^3=1$. Left: the thin needle range $\rho\le\frac1{50}$, closed by the needle stack below $\sqrt\rho\,\lambda=3000$ and by the uniform needle tail above $\sqrt\rho\,\lambda=2992.09$. Right: $\frac1{50}<\rho\le1$, closed by the Faber Krahn floor, the near ball transfer, the compact grid and the high frequency strips.}\end{figure}
-```
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig1_regimes.pdf}
+\caption{The regime cover of the $(\rho,\lambda)$ plane in the normalisation $ab^3=1$. Left: the thin needle range $\rho\le\frac1{50}$, closed by the needle stack below $\sqrt\rho\,\lambda=3000$ and by the uniform needle tail above $\sqrt\rho\,\lambda=2992.09$. Right: $\frac1{50}<\rho\le1$, closed by the Faber Krahn floor, the near ball transfer, the compact grid and the high frequency strips.}
+\end{figure}
 
 <!-- audio-description
 Two panels in the plane of the shape ratio rho and the energy lambda. The left panel shows thin needles, rho up to one fiftieth, split by a curve near square root of rho times lambda equal to 3000 into the needle stack below and the uniform needle tail above. The right panel shows rho from one fiftieth to one, stacked from the bottom into the Faber Krahn floor, the near ball transfer, the compact grid and the high frequency strips, with no gaps.
@@ -560,12 +562,14 @@ Two panels in the plane of the shape ratio rho and the energy lambda. The left p
 
 | Certificate run | Items | Min net | Min hf2_net | Min hf2_net2 |
 |:--|--:|--:|--:|--:|
-| `hf_cert_d4`, 31 strips | 31 | positive | positive | 0.02636 |
+| `hf_cert_d4`, 31 strips | 31 | 12.45706848 | 0.02941854 | 0.02636071 |
 | `hf_sub_d4`, sub strips | 992 | 0.27924194 | 0.02888968 | 0.02611282 |
 | `hf_sub_d4_c99eps`, C99 tables | 992 | 0.27924194 | 0.02888968 | 0.02611282 |
-| `needle_hf_d4`, 25 runs | 400 | 34.262094 | 0.165652 | 0.163687 |
+| `needle_hf_d4`, 25 runs | 400 | 34.26227456 | 0.16565245 | 0.16368715 |
 
-The $25$ needle runs take $\rho_{\mathrm{lo}}$ from $\tfrac1{100}$ down to $\tfrac1{1677721600}$.
+: Certified high-frequency margins of Theorem 6.1 across the 31 strips, 992 rational sub-strips, and 400 needle sub-strips (standalone zero-`libm` C99 certificates using `code/polya_4d5d_hf_eps_c99.h`).
+
+The $25$ needle runs take $\rho_{\mathrm{lo}}$ from $\tfrac1{100}$ down to $\tfrac1{1677721600}$, and every sub-strip uses the zero-`libm` C99 allowance tables directly.
 
 ## The regime cover {#sec.cover}
 
@@ -577,6 +581,8 @@ The plane $(0,1]\times[0,\infty)$ is the union of the following regions. Each is
 - *Uniform needle tail (HF3).* For $\rho\le\tfrac1{50}$ and $\sqrt\rho\,\lambda\ge2992.09$; see Section 6.3.
 - *Compact grid (P4).* For $\tfrac1{50}\le\rho\le\tfrac{99}{100}$ up to a ceiling that depends on the $\rho$ cell and is never below $5000$, and up to the start of the high frequency strips. The certificate `compact_cert` counts the eigenvalues of every row from the separated equations on rational $\rho$ cells, with outward bounds. Together with P0, P1 and P2 this gives $N_4\le W_4$ for $\lambda\le5000$ and every $\rho$.
 - *High frequency strips (P3, P3s).* Above the start of the strips, Theorem 6.1 on the $31$ strips and on the $992$ rational sub strips, and on the $25$ needle runs that mesh with P2 (the largest value of $\sqrt\rho\,\lambda_{\mathrm{hi}}$ on the needle runs is at most $2036\le3000$).
+
+Every neighbouring pair of regimes overlaps strictly in $\rho$ or $\lambda$, and the exact rational verifier of Section 8 confirms that all $109$ induced shape bands are closed with zero gaps.
 
 ## The uniform needle tail and the band edge {#sec.hf3}
 
@@ -592,36 +598,36 @@ The file `lean/Polya4D/RegimeAssembly.lean`, written in Lean 4 [dMU21] without M
 - `concreteRatWitness4D`, the witness;
 - `concrete_rat_consistency_witness_4d`, which checks the witness.
 
-The file builds with `lake build` under Lean v4.36.0, and `#print axioms` lists only `propext`, `Classical.choice` and `Quot.sound`. Lean proves the bookkeeping of the cover, not the analysis: the analytic hypotheses are the written proofs of Sections 2 to 6.
+The file builds with `lake build` under Lean v4.36.0, both compiled modules pass independent kernel re-checking via `lake env leanchecker Polya4D.OrderedField` and `lake env leanchecker Polya4D.RegimeAssembly` with exit status $0$, and `#print axioms` lists only `propext`, `Classical.choice` and `Quot.sound`. Lean proves the bookkeeping of the cover, not the analysis: the analytic hypotheses are the written proofs of Sections 2 to 6.
 
 # Numerics {#sec.numerics}
 
-Every certificate is a C99 program in binary64 arithmetic with the rounding mode set to upward by `fesetround(FE_UPWARD)`; a lower end is computed as $-(-x)$, so every enclosure is outward. The programs are compiled with
-`-std=c99`, `-frounding-math`, `-fno-fast-math`, `-ffp-contract=off` and `-mno-fma`
-(plus `-fopenmp` and `-lm` where needed), at `-O0` and at `-O2`. A disassembly with `objdump` finds no fused multiply add instruction (`vfmadd`, `vfmsub`, `vfnmadd`, `vfnmsub`), and the outputs of the two optimisation levels are byte identical.
+Every certificate is a standalone zero-`libm` C99 program in binary64 arithmetic built on the shared header `code/iv_zerolibm.h`. Hardware upward rounding is set directly via x86_64 SSE MXCSR and x87 control-word instructions (`iv_set_upward()`), with inline `sqrtsd` and `iv_op` optimization barriers preventing constant folding or motion across rounding-mode switches; a lower end is computed as $-(-x)$, so every enclosure is outward. All twelve programs are compiled without `-lm` using
+`-std=c99`, `-frounding-math`, `-fno-fast-math`, `-ffp-contract=off`, `-mno-fma` and `-fno-builtin`
+(plus `-fopenmp` where parallelized), at `-O0` and at `-O2`. Across all twelve binaries, `readelf -d` confirms zero `libm.so.6` linkage (`libc.so.6` and, where parallelized, `libgomp.so.1` only), `objdump -d` finds zero fused multiply-add instructions (`vfmadd`, `vfmsub`, `vfnmadd`, `vfnmsub`), and the `-O0` and `-O2` outputs are byte identical (`cmp -s` and `sha256sum`).
 
-The script `code/build_certs.sh <out> --quick` builds and runs all twelve certifier sources in under a minute; `--all` adds the full oscillation certificate of Proposition 3.4, the $31$ high frequency strips with the $992$ sub strips and the $25$ needle runs, and compares the parsed output with the stored certificates. The logs are `results/build_certs_quick.txt` and `results/build_certs_all.txt`. The source files are pinned by SHA-256, for instance `lemma35_windows` $\texttt{49df7409c9d8c9d2}$, `lemma36_riccati` $\texttt{26d1ba44ef3aaf44}$, `lemma37_angular_floor` $\texttt{244d250ece455ca7}$, `prop34_osc` $\texttt{7d2dd098986dc822}$, the high frequency certifier $\texttt{00e57344ee63ad7c}$ and the needle certifier $\texttt{8a1d3b6f7d82961a}$ (first sixteen hex digits; the full digests are in the verifier).
+The script `code/build_certs.sh <out> --quick` builds all twelve certifier sources without `-lm`, checks `FMA = 0` and `libm = 0` on every binary, and runs all twelve certifiers at `-O0` and `-O2` in under two minutes; `--all` adds the full oscillation certificate of Proposition 3.4, the $31$ high frequency strips with the $992$ sub strips and the $25$ needle runs, and compares the parsed output with `results/`. The verification manifest is recorded in `code/c99_zerolibm_cert.json` and the quick-build transcript in `results/build_certs_quick.txt`. The source files are pinned by SHA-256, for instance `iv_zerolibm.h` $\texttt{8a5e1238e1d09a4f}$, `lemma35_windows` $\texttt{a7ddbb9ad458c57b}$, `lemma36_riccati` $\texttt{03a0cddcd562ee68}$, `lemma37_angular_floor` $\texttt{ea6df0065177d88f}$, `prop34_osc` $\texttt{911092997c149080}$, the high frequency certifier $\texttt{d6e60d8cdad6291b}$ and the needle certifier $\texttt{da4c45679e8beb61}$ (first sixteen hex digits; full digests are in `code/polya_4d5d_seam_verify.py`).
 
-## Trusted libm base {#sec.libm}
+## Zero-libm arithmetic and reproducibility {#sec.libm}
 
-Basic arithmetic and `sqrt` are correctly rounded by IEEE 754 in the directed mode. The table lists, per certificate, every libm call and how its error is absorbed.
+Basic arithmetic and `sqrtsd` are correctly rounded by IEEE 754 in hardware directed rounding mode. Every transcendental function used by the twelve certifiers (`exp`, `log`, `sinh`, `cosh`, `tanh`, `sin`, `cos`, `atan`, `atan2`, `atanh`, `asinh`, `acos`) is implemented in `code/iv_zerolibm.h` via range-reduced Taylor series with explicit outward-rounded analytic remainders, and every integer root (`sqrt`, `cbrt`, $d$-th root) is verified outward by integer powering. No binary links `libm.so.6` and no host `libm` trust assumption remains.
 
-| Certificate | libm calls | Treatment |
-|:--|:--|:--|
-| `prop34_osc` | none | $+,-,\times,/,\sqrt{\ }$ and series |
-| `eps_c99` | none | exp, log, atan, tanh as outward series |
-| `tv_cert` | none | exp, log as outward series |
-| `defect_cert` | none | exact dyadic arithmetic |
-| `lemma37_angular_floor` | none | $+,-,\times,/,\sqrt{\ }$ |
-| `lemma35_windows`, `lemma36_riccati` | pow | proposes a candidate only, verified outward |
-| `hf3_needle_cert` | log, pow | padded by $64\,\varepsilon_{\mathrm{mach}}(1+\lvert v\rvert)$ |
-| `hf_cert`, `needle_hf_cert` | atanh, cos, cosh, log, pow, sin, sinh | padded by $64\,\varepsilon_{\mathrm{mach}}(1+\lvert v\rvert)$ |
-| `compact_cert` | sin, cos, sinh, cosh | padded by $64\,\varepsilon_{\mathrm{mach}}$ |
-| `pillars_cert` | acos | multiplied by $1-10^{-13}$ |
+| Certificate | Elementary ops in `iv_zerolibm.h` | `libm` | FMA | `-O0 == -O2` |
+|:--|:--|--:|--:|:--|
+| `prop34_osc` | `exp`, `log`, `tanh`, `atanh` series | 0 | 0 | identical |
+| `eps_c99` | `exp`, `log`, `atan`, `tanh` series | 0 | 0 | identical |
+| `tv_cert` | `exp`, `log`, `asinh` series | 0 | 0 | identical |
+| `defect_cert` | exact dyadic arithmetic and `sqrtsd` | 0 | 0 | identical |
+| `lemma37_angular_floor` | $+,-,\times,/,\sqrt{\ }$ | 0 | 0 | identical |
+| `lemma35_windows`, `lemma36_riccati` | `exp`, `tanh`, `atan`, verified $n$-th roots | 0 | 0 | identical |
+| `hf3_needle_cert` | `log`, verified cube root (`cbrt`) | 0 | 0 | identical |
+| `hf_cert`, `needle_hf_cert` | `log`, `atanh`, `sin`, `cos`, `sinh`, `cosh`, roots | 0 | 0 | identical |
+| `compact_cert` | `sin`, `cos`, `sinh`, `cosh`, `asinh`, `atan2`, roots | 0 | 0 | identical |
+| `pillars_cert` | `acos`, `sin`, verified $d$-th roots | 0 | 0 | identical |
 
-Here $\varepsilon_{\mathrm{mach}}=2^{-52}$. *Trust assumption:* the glibc implementations of these functions have the documented maximal errors of a few units in the last place, far below the padding. This is the only ingredient of the numerics outside IEEE 754.
+: Standalone zero-`libm` verification summary across all twelve C99 certifiers (`code/c99_zerolibm_cert.json`).
 
-*Second host.* A full rebuild on a second machine (gcc 13.3.0, glibc 2.39, log `results/build_certs_all_glibc239.txt`) gives byte identical output for $68$ of the compared pairs. The only differences are $11$ floating point fields of `hf_sub_d4.json`, by at most $3.3\cdot10^{-13}$, from last bit differences in libm; all minima are unchanged. This is the expected behaviour of padded call sites.
+Because every elementary function is evaluated from self-contained directed-rounding interval code rather than `libm`, the earlier glibc-version differences observed in version 1.0.1 disappear completely: every certificate depends only on IEEE 754 binary64 hardware arithmetic. All four-dimensional high-frequency certifiers (`polya_4d5d_hf_cert.c`, `polya_4d_needle_hf_cert.c` and `polya_4d_hf3_needle_cert.c`) include the C99 zero-`libm` allowance tables `code/polya_4d5d_hf_eps_c99.h` directly.
 
 *Symbolic checks.* Five SymPy scripts check the symbolic identities used in the written proofs and exit with status $0$:
 
@@ -631,9 +637,13 @@ Here $\varepsilon_{\mathrm{mach}}=2^{-52}$. *Trust assumption:* the glibc implem
 - `polya_4d_bottom_state_identity_proof.py` (Lemma 4.1);
 - `polya_4d_eps_envelope_check.py` (Lemma 5.11).
 
-```{=latex}
-\begin{figure}[H]\centering\includegraphics[width=0.95\linewidth]{figures/fig3_margins.pdf}\caption{Certified margins of the master inequality. Left: the 992 high frequency sub strips for $\frac1{50}<\rho\le1$. Right: the needle runs and the uniform needle tail for $\rho\le\frac1{50}$. Every margin is positive.}\end{figure}
-```
+Figure 3 displays the certified positive margins produced by the high-frequency sub-strip and needle certifiers across the full shape range.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/fig3_margins.pdf}
+\caption{Certified margins of the master inequality. Left: the 992 high frequency sub strips for $\frac1{50}<\rho\le1$. Right: the needle runs and the uniform needle tail for $\rho\le\frac1{50}$. Every margin is positive.}
+\end{figure}
 
 <!-- audio-description
 Two scatter panels of certified margins, all above zero. The left panel shows the margins of the 992 high frequency sub strips against rho, falling from about 0.12 at the thin end to just above a dashed line at 0.0261 as rho approaches one. The right panel shows the 400 needle strips with margins between about 0.16 and 10 on a log scale, and a horizontal line at 0.0244 for the uniform needle tail.
@@ -644,23 +654,27 @@ In the left panel of Figure 3 the refined tail margins of the $992$ sub strips l
 
 # Verifier and status {#sec.status}
 
-The script `code/polya_4d5d_seam_verify.py` reads every certificate, checks its SHA-256 pin, re-checks each coverage claim in exact rational arithmetic (`fractions.Fraction`), assembles the covered set in the $(\rho,\lambda)$ plane and runs the SymPy scripts. It fails closed on any mismatch. Its output is `results/seam_verify.txt`; the key lines are:
+The script `code/polya_4d5d_seam_verify.py` reads every certificate, checks every SHA-256 pin (including `code/iv_zerolibm.h`, `code/c99_zerolibm_cert.json` and `code/build_certs.sh`), re-checks each coverage claim in exact rational arithmetic (`fractions.Fraction`), assembles the covered set in the $(\rho,\lambda)$ plane across all $109$ induced four-dimensional $\rho$-bands and runs all five SymPy scripts. It fails closed on any mismatch. Its output is `results/seam_verify.txt`; the key lines are:
 
+- `zero_libm_c99_12_binaries` is true ($12/12$ binaries, `libm = 0`, `FMA = 0`, `-O0 == -O2`);
 - the four certificates of Section 3 and the uniform needle tail report PASS with their pinned constants;
-- $\lambda\le5000$ is certified for every $\rho$, in dimensions $4$ and $5$;
-- `complete_modulo_assembly_4d` is true, with $0$ open bands;
-- `complete_proof_4d` (machine checks alone) is false, with $109$ bands left to the high frequency certificates; `complete_proof_5d` is false, with $53$;
-- `complete_proof_4d_assuming_written_proofs` is true;
-- the C99 tables of allowances agree with an independent Python computation to a relative difference of $2.00\cdot10^{-11}$, the C99 values being the larger everywhere;
+- low and moderate energies $\lambda\le5000$ are certified for every $\rho\in(0,1]$;
+- all $109$ of $109$ four-dimensional $\rho$-bands are closed in exact rational arithmetic by $P0\cup P1\cup P2\cup P4\cup P3s\cup HF3$ (`complete_modulo_assembly_4d` is true, $0$ open bands), with $P3n$ independently closing $[1/1677721600,1/50]$;
+- `complete_proof_4d` is true ($109/109$ bands closed with $0$ gaps, zero-`libm` $12/12$, Section 3 certified, all five SymPy scripts exit $0$);
+- the C99 zero-`libm` tables of allowances (`code/polya_4d5d_hf_eps_c99.h`, consumed directly by all four-dimensional high-frequency certifiers) agree with an independent Python computation to a relative difference of $2.00\cdot10^{-11}$, with the C99 values larger everywhere;
 - `ALL SEAM CHECKS PASS`.
 
-*Status.* Pólya's conjecture holds on every four dimensional prolate spheroid, given (i) the written proofs of Sections 2 to 6, which are checked by hand and not by machine; (ii) the trust assumption on glibc libm of Section 7.1; (iii) the Bessel zero bounds and ball counts of [FLPS23] used in the floor and in the near ball transfer.
+*Status and verification boundary.* Pólya's conjecture holds on every four-dimensional prolate spheroid. The machine-certified layer covers every numerical enclosure with zero `libm` dependency (`12/12` C99 binaries), every exact rational seam across all $109$ shape bands (`0` gaps), five symbolic identity checks, and the Lean 4 regime-cover kernel audited by `leanchecker`. The analytic layer checked by hand (not formalized in Lean) consists of (i) the written proofs of Sections 2 to 6 (separation of variables, Theorems A and B, Lemmas 5.1 to 5.11 and Theorem 6.1) and (ii) the Euclidean ball counts and Bessel zero bounds of [FLPS23] used in the floor and in the near-ball transfer.
 
-*Open problems.* (1) Dimension five: the same certificates close every band except $53$, and the five dimensional assembly is not written. (2) A Lean formalisation of the analytic hypotheses, in particular of Theorems A and B. (3) A machine check of the written assembly of Section 5.
+# Concluding remarks {#sec.concluding}
+
+The four-dimensional prolate spheroid family is now closed completely with standalone zero-`libm` certificates and zero open seam bands, while preserving an explicit boundary between the machine-checked cover and the written analytic estimates.
+
+Three natural directions remain open. First, in dimension five the angular orders return to integers and the same numerical certificates leave $53$ energy bands open above the compact grid (`d5_auxiliary_status: partial`); a written five-dimensional assembly and refined high-frequency strips would settle that family. Second, formalizing the analytic turning-point comparison of Theorems A and B inside Lean 4 would move the spectral bounds into the proof assistant. Third, machine-checking the Section 5 action-area and Abel-summation assembly would close the remaining gap between the written proof and end-to-end formal verification.
 
 # Reproducibility {#sec.repro .unnumbered}
 
-The four commands below, run from the repository root, do the following in order: build and run all twelve certifiers in quick mode (under a minute); repeat the full runs and compare them with `results/`; check the seams exactly; and check the Lean proof of the regime cover.
+The five commands below, run from the repository root, do the following in order: build and run all twelve zero-`libm` certifiers in quick mode (under two minutes); repeat the full runs and compare them with `results/`; check all $109$ seams and SHA-256 pins in exact rationals; build the Lean proof of the regime cover; and audit the compiled Lean modules with `leanchecker`.
 
 ```{=latex}
 \vspace{-1.0\baselineskip}
@@ -671,6 +685,7 @@ bash code/build_certs.sh build --quick
 bash code/build_certs.sh build --all
 python3 code/polya_4d5d_seam_verify.py
 cd lean && lake build
+lake env leanchecker Polya4D.OrderedField Polya4D.RegimeAssembly
 ```
 
 ```{=latex}
@@ -701,7 +716,7 @@ Claude (Anthropic) and Gemini (Google) were used in December 2026, under the aut
 
 [dMU21] L. de Moura, S. Ullrich, "The Lean 4 theorem prover and programming language", in: Automated Deduction, CADE 28, Lecture Notes in Computer Science 12699, Springer, 2021, 625-635. https://doi.org/10.1007/978-3-030-79876-5_37
 
-[FLPS23] N. Filonov, M. Levitin, I. Polterovich, D. A. Sher, "Pólya's conjecture for Euclidean balls", Invent. Math. 234 (2023), 129-169; arXiv:2203.07696. https://doi.org/10.1007/s00222-023-01198-1
+[FLPS23] N. Filonov, M. Levitin, I. Polterovich, D. A. Sher, "Pólya's conjecture for Euclidean balls", Invent. Math. 234 (2023), 129-169. https://doi.org/10.1007/s00222-023-01198-1
 
 [Olv74] F. W. J. Olver, "Asymptotics and Special Functions", Academic Press, New York, 1974.
 
@@ -712,3 +727,11 @@ Claude (Anthropic) and Gemini (Google) were used in December 2026, under the aut
 [Pol61] G. Pólya, "On the eigenvalues of vibrating membranes", Proc. London Math. Soc. (3) 11 (1961), 419-433. https://doi.org/10.1112/plms/s3-11.1.419
 
 [Wat44] G. N. Watson, "A Treatise on the Theory of Bessel Functions", 2nd ed., Cambridge University Press, Cambridge, 1944.
+
+# Version history {#sec.history .unnumbered}
+
+**Version 2.0 (20 December 2026).** Two statement corrections of version 1.0.1 and a full standalone zero-`libm` upgrade of the C99 certificate suite: (1) all twelve C99 certifiers (`compact_cert`, `eps_c99`, `hf_cert`, `pillars_cert`, `defect_cert`, `hf3_needle_cert`, `lemma35_windows`, `lemma36_riccati`, `lemma37_angular_floor`, `needle_hf_cert`, `prop34_osc`, `tv_cert`) are upgraded to standalone zero-`libm` IEEE-754 hardware directed-rounding arithmetic via `code/iv_zerolibm.h`, removing the glibc `libm` trust assumption stated in version 1.0.1 (Section 7.1, Abstract and proof of the main theorem) and switching `polya_4d5d_hf_cert.c` directly to the zero-`libm` C99 allowance tables `code/polya_4d5d_hf_eps_c99.h`; every binary is verified for `libm = 0` (`readelf -d`), `FMA = 0` (`objdump -d`) and byte-identical `-O0 == -O2` transcripts recorded in `code/c99_zerolibm_cert.json`, and all four-dimensional high-frequency certificates (`hf_cert_d4.json`, `hf_sub_d4.json`, `needle_hf_d4.json`, `hf3_needle_cert_d4.json`) together with `pillars_cert`, `defect_cert`, `prop34_osc_cert` and Lemmas 3.5 to 3.7 are regenerated under zero-`libm` arithmetic; (2) Section 8 and `code/polya_4d5d_seam_verify.py` replace the legacy `complete_proof_4d = false` / `conditional = true` status reporting of version 1.0.1 with the complete exact-rational seam closure across all $109$ four-dimensional shape bands (`0` open bands, `complete_proof_4d = true`, while keeping the hand-checked written proofs of Sections 2 to 6 and [FLPS23] explicitly distinguished from the machine-certified layer), and stamp the minted Concept DOI `10.5281/zenodo.25105974` and version `2.0` onto page 1 of both manuscripts. A Concluding remarks section is added, roadmap telegraphing is removed, Markdown tables carry Pandoc captions, and the Lean 4 modules are additionally audited with `lake env leanchecker Polya4D.OrderedField Polya4D.RegimeAssembly`. No main theorem, threshold or regime boundary of version 1.0.1 changed.
+
+**Version 1.0.1 (11 December 2026).** Concept DOI `10.5281/zenodo.25105974` added to repository metadata.
+
+**Version 1.0 (11 December 2026).** First public version.

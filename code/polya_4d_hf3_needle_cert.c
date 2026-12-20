@@ -21,57 +21,45 @@
  *   alpha(r) = atanh r / r in [1 + r^2/3, 1 + r^2 / (3 (1 - r^2))]  (r < 1).
  * The omega grid points are exact doubles (fl(k/200)); omega is a free parameter in (0, alpha_lo).
  *
- * Build: gcc -std=c99 -O2 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma
+ * Build (zero libm, MT-401): gcc -std=c99 -O2 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin
  */
-#pragma STDC FENV_ACCESS ON
-#include <fenv.h>
-#include <float.h>
-#include <math.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "iv_zerolibm.h"
 
 #include "polya_4d5d_hf_eps_c99.h"
 
-static const double PI_LO = 3.141592653589793115997963468544185161590576171875; /* <= pi */
-static const double PI_UP = 3.141592653589793560087173318606801331043243408203; /* >= pi */
+static const double PI_LO = IV_PI_LO;
+static const double PI_UP = IV_PI_HI;
 
-static inline double up_add(double a, double b) { return a + b; }
-static inline double dn_add(double a, double b) { return -((-a) + (-b)); }
-static inline double up_sub(double a, double b) { return a - b; }
-static inline double dn_sub(double a, double b) { return -(b - a); }
-static inline double up_mul(double a, double b) { return a * b; }
-static inline double dn_mul(double a, double b) { return -((-a) * b); }
-static inline double up_div(double a, double b) { return a / b; }
-static inline double dn_div(double a, double b) { return -((-a) / b); }
+static inline double up_add(double a, double b) { return iv_add_ru(a, b); }
+static inline double dn_add(double a, double b) { return iv_add_rd(a, b); }
+static inline double up_sub(double a, double b) { return iv_sub_ru(a, b); }
+static inline double dn_sub(double a, double b) { return iv_sub_rd(a, b); }
+static inline double up_mul(double a, double b) { return iv_mul_ru(a, b); }
+static inline double dn_mul(double a, double b) { return iv_mul_rd(a, b); }
+static inline double up_div(double a, double b) { return iv_div_ru(a, b); }
+static inline double dn_div(double a, double b) { return iv_div_rd(a, b); }
 
-static inline double up_sqrt(double a) {
-    if (a <= 0.0) return 0.0;
-    double s = sqrt(a);
-    while (dn_mul(s, s) < a) s = nextafter(s, INFINITY);
-    return s;
-}
-static inline double dn_sqrt(double a) {
-    if (!(a > 0.0)) return 0.0;
-    double s = sqrt(a);
-    while (s > 0.0 && up_mul(s, s) > a) s = nextafter(s, 0.0);
-    return s;
-}
+static inline double up_sqrt(double a) { return iv_sqrt_ru(a); }
+static inline double dn_sqrt(double a) { return iv_sqrt_rd(a); }
 
 
 /* ---------------- interval arithmetic ---------------- */
 typedef struct { double lo, hi; } I;
-static const I INAN = {NAN, NAN};
+static inline I i_nan(void) { I r = {IV_NAN_VAL, IV_NAN_VAL}; return r; }
+#define INAN (i_nan())
 static inline I ip(double x) { I r = {x, x}; return r; }
 static inline I iv2(double lo, double hi) { I r = {lo, hi}; return r; }
-static inline int ibad(I a) { return isnan(a.lo) || isnan(a.hi); }
+static inline int ibad(I a) { return iv_isnan(a.lo) || iv_isnan(a.hi); }
 static inline I iadd(I a, I b) { return iv2(dn_add(a.lo, b.lo), up_add(a.hi, b.hi)); }
 static inline I isub(I a, I b) { return iv2(dn_sub(a.lo, b.hi), up_sub(a.hi, b.lo)); }
 static I imul(I a, I b) {
     double p[4] = {dn_mul(a.lo, b.lo), dn_mul(a.lo, b.hi), dn_mul(a.hi, b.lo), dn_mul(a.hi, b.hi)};
     double q[4] = {up_mul(a.lo, b.lo), up_mul(a.lo, b.hi), up_mul(a.hi, b.lo), up_mul(a.hi, b.hi)};
-    for (int i = 0; i < 4; i++) if (isnan(p[i]) || isnan(q[i])) return INAN;
+    for (int i = 0; i < 4; i++) if (iv_isnan(p[i]) || iv_isnan(q[i])) return INAN;
     double lo = p[0], hi = q[0];
     for (int i = 1; i < 4; i++) { if (p[i] < lo) lo = p[i]; if (q[i] > hi) hi = q[i]; }
     return iv2(lo, hi);
@@ -80,7 +68,7 @@ static I idiv(I a, I b) {
     if (!(b.lo > 0.0) || ibad(a)) return INAN;
     double p[4] = {dn_div(a.lo, b.lo), dn_div(a.lo, b.hi), dn_div(a.hi, b.lo), dn_div(a.hi, b.hi)};
     double q[4] = {up_div(a.lo, b.lo), up_div(a.lo, b.hi), up_div(a.hi, b.lo), up_div(a.hi, b.hi)};
-    for (int i = 0; i < 4; i++) if (isnan(p[i]) || isnan(q[i])) return INAN;
+    for (int i = 0; i < 4; i++) if (iv_isnan(p[i]) || iv_isnan(q[i])) return INAN;
     double lo = p[0], hi = q[0];
     for (int i = 1; i < 4; i++) { if (p[i] < lo) lo = p[i]; if (q[i] > hi) hi = q[i]; }
     return iv2(lo, hi);
@@ -96,23 +84,24 @@ static I isqrt_(I a) {
     if (ibad(a) || a.hi < 0.0) return INAN;
     return iv2(dn_sqrt(a.lo), up_sqrt(a.hi));
 }
-static inline double pad_of(double v) { return up_mul(64.0 * DBL_EPSILON, up_add(1.0, fabs(v))); }
 static I ilog(I a) {
-    if (ibad(a) || !(a.lo > 0.0) || isinf(a.hi)) return INAN;
-    fesetround(FE_TONEAREST);
-    double l = log(a.lo), h = log(a.hi);
-    fesetround(FE_UPWARD);
-    return iv2(dn_sub(l, pad_of(l)), up_add(h, pad_of(h)));
+    if (ibad(a) || !(a.lo > 0.0) || iv_isinf(a.hi)) return INAN;
+    iv r = iv_log(iv_mk(a.lo, a.hi));
+    return iv2(r.lo, r.hi);
 }
-/* x^p for p > 0 on x >= 0 (monotone increasing) */
+/* x^p for p > 0 on x >= 0 (monotone increasing, exact cube root for 1/3 and 2/3) */
 static I ipow_pos(I a, double p) {
-    if (ibad(a) || a.lo < 0.0 || isinf(a.hi)) return INAN;
-    fesetround(FE_TONEAREST);
-    double l = pow(a.lo, p), h = pow(a.hi, p);
-    fesetround(FE_UPWARD);
-    double lo = dn_sub(l, pad_of(l));
-    if (lo < 0.0) lo = 0.0;
-    return iv2(lo, up_add(h, pad_of(h)));
+    if (ibad(a) || a.lo < 0.0 || iv_isinf(a.hi)) return INAN;
+    if (p == 1.0 / 3.0) {
+        iv r = iv_cbrt(iv_mk(a.lo, a.hi));
+        return iv2(r.lo, r.hi);
+    }
+    if (p == 2.0 / 3.0) {
+        iv r = iv_sqr(iv_cbrt(iv_mk(a.lo, a.hi)));
+        return iv2(r.lo, r.hi);
+    }
+    iv l = iv_pow_pos_pt(a.lo, p), h = iv_pow_pos_pt(a.hi, p);
+    return iv2(l.lo < 0.0 ? 0.0 : l.lo, h.hi);
 }
 static inline double dmax(double a, double b) { return a > b ? a : b; }
 static I IPI(void) { return iv2(PI_LO, PI_UP); }
@@ -155,7 +144,7 @@ static double K_hi(double m) {
         double bn = dn_sqrt(dn_mul(a, b));
         a = an; b = bn;
     }
-    if (!(b > 0.0)) return INFINITY;
+    if (!(b > 0.0)) return IV_INF_VAL;
     return up_div(PI_UP, dn_mul(2.0, b));
 }
 
@@ -229,7 +218,7 @@ static int hf3_alt(double rl, double rh, I tl, I th, I delta, I x0, double *dl_o
         I w2x = imul(isq(wI), x0);
         I dl = iadd(A, idiv(imul(PI2, isq(delta)), w2x));
         I it = iadd(imul(delta, A), idiv(imul(PI2, imul(delta, isq(delta))), imul(ip(3.0), w2x)));
-        if (ibad(dl) || ibad(it) || isinf(dl.hi) || isinf(it.hi)) continue;
+        if (ibad(dl) || ibad(it) || iv_isinf(dl.hi) || iv_isinf(it.hi)) continue;
         if (!found || dl.hi < bd) bd = dl.hi;
         if (!found || it.hi < bi) bi = it.hi;
         found = 1;
@@ -280,7 +269,7 @@ static int hf3_Tsc(double rl, double rh, I tl, I th, double dl, double *T_out) {
         if (!(k2 < 1.0)) return 0;
         if (k2 < 0.0) k2 = 0.0;
         I T = idiv(ip(K_hi(k2)), imul(IPI(), isqrt_(isub(ip(1.0), etaI))));
-        if (ibad(T) || isinf(T.hi)) return 0;
+        if (ibad(T) || iv_isinf(T.hi)) return 0;
         if (T.hi > Tm) Tm = T.hi;
     }
     *T_out = Tm;
@@ -288,7 +277,8 @@ static int hf3_Tsc(double rl, double rh, I tl, I th, double dl, double *T_out) {
 }
 
 int main(int argc, char **argv) {
-    fesetround(FE_UPWARD);
+    iv_init_rounding();
+    iv_init_tables();
     double X0 = 54.7;              /* exact double, X0^2 <= 3000 checked below */
     int N = 80, tn = 21;
     if (argc > 1) X0 = strtod(argv[1], NULL);
@@ -336,8 +326,8 @@ int main(int argc, char **argv) {
 
     /* bottom strip */
     double rl[KRHO + 2], rh[KRHO + 2];
-    for (int k = 0; k <= KRHO; k++) { rl[k] = dn_div(rm, ldexp(1.0, k + 1)); rh[k] = up_div(rm, ldexp(1.0, k)); }
-    rl[KRHO + 1] = 0.0; rh[KRHO + 1] = up_div(rm, ldexp(1.0, KRHO + 1));
+    for (int k = 0; k <= KRHO; k++) { rl[k] = dn_div(rm, iv_ldexp(1.0, k + 1)); rh[k] = up_div(rm, iv_ldexp(1.0, k)); }
+    rl[KRHO + 1] = 0.0; rh[KRHO + 1] = up_div(rm, iv_ldexp(1.0, KRHO + 1));
     double *M = (double *)calloc((size_t)N, sizeof(double));
     double *C = (double *)calloc((size_t)N, sizeof(double));
     int fail = 0;

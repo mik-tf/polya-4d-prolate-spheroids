@@ -20,15 +20,14 @@
  * transcendentals).  The float predictors of the Riccati steppers and the k = 0 target grid run
  * under FE_TONEAREST exactly as in the Python reference; they only choose candidates, every
  * accepted step is checked in interval arithmetic.
- * Build: gcc -std=c99 -O2 -frounding-math -fno-fast-math -ffp-contract=off  (and -O0); FMA = 0.
+ * Build (zero libm, MT-401): gcc -std=c99 -O2 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin (and -O0); FMA = 0, libm = 0.
  * Output: diagnostics plus the EPS_R / EPS_A / EPS_CERT tables in the polya_4d5d_hf_eps.h format.
  */
-#pragma STDC FENV_ACCESS ON
-#include <fenv.h>
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#define IV_ZEROLIBM_PRIMITIVES_ONLY
+#include "iv_zerolibm.h"
 
 typedef struct {
     double lo;
@@ -107,10 +106,10 @@ static inline iv_t iv_sqrt(iv_t a) {
         fprintf(stderr, "FATAL: iv_sqrt of negative [%g, %g]\n", a.lo, a.hi);
         exit(2);
     }
-    double hi = sqrt(a.hi);
+    double hi = iv_sqrt_ru(a.hi);
     double lo = 0.0;
     if (a.lo > 0.0) {
-        double s = sqrt(a.lo); /* s >= sqrt(a.lo) under FE_UPWARD */
+        double s = iv_sqrt_ru(a.lo); /* s >= sqrt(a.lo) under FE_UPWARD */
         lo = dn_div(a.lo, s);  /* lo <= a.lo / s <= sqrt(a.lo) */
     }
     return iv_mk(lo, hi);
@@ -203,18 +202,18 @@ static inline iv_t Q(double p, double q) {
 }
 static inline double maxd(double a, double b) { return a > b ? a : b; }
 static inline double mind(double a, double b) { return a < b ? a : b; }
-static void ru(void) { fesetround(FE_UPWARD); }
-static void rn(void) { fesetround(FE_TONEAREST); }
+static void ru(void) { iv_set_upward(); }
+static void rn(void) { iv_set_nearest(); }
 /* pinned decimal upper / lower bounds, moved one ulp outward */
-static double ubc(double x) { return nextafter(x, INFINITY); }
-static double lbc(double x) { return nextafter(x, -INFINITY); }
-static double pad_lb(double v) { return dn_sub(v, fabs(v) * 1e-15 + 1e-18); }
-static double pad_ub(double v) { return v + (fabs(v) * 1e-15 + 1e-18); }
+static double ubc(double x) { return iv_bit_up1(x); }
+static double lbc(double x) { return iv_bit_dn1(x); }
+static double pad_lb(double v) { return dn_sub(v, iv_fabs(v) * 1e-15 + 1e-18); }
+static double pad_ub(double v) { return v + (iv_fabs(v) * 1e-15 + 1e-18); }
 
 /* exp for any moderate x: exact halving until |x| <= 16, then repeated squaring */
 static iv_t expb_pt(double x) {
     int j = 0;
-    while (fabs(x) > 16.0) { x *= 0.5; j++; }
+    while (iv_fabs(x) > 16.0) { x *= 0.5; j++; }
     iv_t s = iv_exp_pt(x);
     while (j-- > 0) s = iv_sq(s);
     return s;
@@ -240,7 +239,7 @@ static iv_t atan_core(iv_t t) {
         s = (k % 2 == 0) ? iv_add(s, term) : iv_sub(s, term);
         p = iv_mul(p, t2);
     }
-    double at = fabs(t.lo) > fabs(t.hi) ? fabs(t.lo) : fabs(t.hi);
+    double at = iv_fabs(t.lo) > iv_fabs(t.hi) ? iv_fabs(t.lo) : iv_fabs(t.hi);
     double rem = at;
     for (int k = 0; k < 2 * K; k++) rem *= at;
     rem = rem / (double)(2 * K + 1);
@@ -318,7 +317,7 @@ static double riccati_1d(iv_t eb, double S, int N, int prolate) {
         rn();
         if (p_f >= r_f * r_f) {
             double disc = 1.0 + 4.0 * h_f * (r_f + h_f * p_f);
-            double r_cand = (-1.0 + sqrt(disc)) / (2.0 * h_f);
+            double r_cand = (-1.0 + iv_sqrt_ru(disc)) / (2.0 * h_f);
             r_next = r_cand - 1e-12;
             if (r_next < r_cur.lo) r_next = r_cur.lo;
         } else {
@@ -362,7 +361,7 @@ static double b2_riccati(iv_t a_lo, const iv_t *a_hi, iv_t s_hi, double S, int N
         rn();
         if (p_f >= r_f * r_f) {
             double disc = 1.0 + 4.0 * h_f * (r_f + h_f * p_f);
-            double r_cand = (-1.0 + sqrt(disc)) / (2.0 * h_f);
+            double r_cand = (-1.0 + iv_sqrt_ru(disc)) / (2.0 * h_f);
             r_next = r_cand - 1e-12;
             if (r_next < r_cur.lo) r_next = r_cur.lo;
         } else {
@@ -529,10 +528,10 @@ static double k0_Ilb_min(double m) {
     double Kf = 1.0939682, gmin = 1e300;
     for (int j = 0; j <= 20000; j++) {
         double c = C * j / 20000;
-        double f = (sqrt((m + 1.5) * (m + 1.5) + c * c) - 1.5) / (2 * sqrt(c * c + Kf * m * m));
+        double f = (iv_sqrt_ru((m + 1.5) * (m + 1.5) + c * c) - 1.5) / (2 * iv_sqrt_ru(c * c + Kf * m * m));
         if (f < gmin) gmin = f;
     }
-    double tnum = floor((gmin - 1e-5) * 1e6);
+    double tnum = iv_floor((gmin - 1e-5) * 1e6);
     ru();
     iv_t target = Q(tnum, 1e6);
     static double st0[200000], st1[200000];

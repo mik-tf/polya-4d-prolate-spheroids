@@ -13,18 +13,17 @@
  * Arithmetic soundness:
  *   - Uses ONLY IEEE-754 hardware +, -, *, /, sqrt under FE_UPWARD (negation trick for
  *     lower bounds; lo(sqrt(a)) = -((-a)/sqrt_up(a)) <= sqrt(a)).
- *   - ZERO libm transcendentals (exp, log, tanh, atanh are evaluated via range-reduced
- *     Taylor polynomials with explicit outward-rounded remainder intervals).
- *   - Compiled with -frounding-math -fno-fast-math -ffp-contract=off (FMA = 0 verified via
- *     objdump, and -O2 == -O0 bit-identical verified at runtime).
+ *   - ZERO libm (MT-401: readelf -d has 0 libm.so.6; exp, log, tanh, atanh are evaluated via
+ *     range-reduced Taylor polynomials with explicit outward-rounded remainder intervals).
+ *   - Compiled with -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin
+ *     (FMA = 0 verified via objdump, and -O2 == -O0 bit-identical verified at runtime).
  */
-#pragma STDC FENV_ACCESS ON
-#include <fenv.h>
-#include <math.h>
 #include <omp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#define IV_ZEROLIBM_PRIMITIVES_ONLY
+#include "iv_zerolibm.h"
 
 typedef struct {
     double lo;
@@ -103,10 +102,10 @@ static inline iv_t iv_sqrt(iv_t a) {
         fprintf(stderr, "FATAL: iv_sqrt of negative [%g, %g]\n", a.lo, a.hi);
         exit(2);
     }
-    double hi = sqrt(a.hi);
+    double hi = iv_sqrt_ru(a.hi);
     double lo = 0.0;
     if (a.lo > 0.0) {
-        double s = sqrt(a.lo); /* s >= sqrt(a.lo) under FE_UPWARD */
+        double s = iv_sqrt_ru(a.lo); /* s >= sqrt(a.lo) under FE_UPWARD */
         lo = dn_div(a.lo, s);  /* lo <= a.lo / s <= sqrt(a.lo) */
     }
     return iv_mk(lo, hi);
@@ -333,7 +332,7 @@ static inline iv_t rad_t1(iv_t w, iv_t b, iv_t d) {
 }
 
 static void certify_bessel_osc(double *c_tot, double *c_in, double *c_tail) {
-    fesetround(FE_UPWARD); /* every certify_* runs ALL its arithmetic (also outside OpenMP regions) upward */
+    iv_set_upward(); /* every certify_* runs ALL its arithmetic (also outside OpenMP regions) upward */
     const double K = 60.0;
     iv_t b0 = iv_pt(0.0), g1 = iv_pt(1.0);
     iv_t tot = iv_pt(0.0);
@@ -396,7 +395,7 @@ static void certify_bessel_osc(double *c_tot, double *c_in, double *c_tail) {
 }
 
 static void certify_radial_prolate_osc(int Nb, int Ng, double *c_tot, double *c_in, double *c_tail) {
-    fesetround(FE_UPWARD); /* every certify_* runs ALL its arithmetic (also outside OpenMP regions) upward */
+    iv_set_upward(); /* every certify_* runs ALL its arithmetic (also outside OpenMP regions) upward */
     const double K = 30.0;
     iv_t tau_end = iv_scale(iv_log_pt(K), 0.5);
     /* Uniform radial tail (proved in polya_3d_prolate_osc_tail_proof.py, Bernstein-certified):
@@ -431,7 +430,7 @@ static void certify_radial_prolate_osc(int Nb, int Ng, double *c_tot, double *c_
 
     #pragma omp parallel
     {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         double loc_worst = 0.0;
 
         #pragma omp for schedule(dynamic, 1)
@@ -500,7 +499,7 @@ static void certify_radial_prolate_osc(int Nb, int Ng, double *c_tot, double *c_
         {
             if (loc_worst > worst_inner) worst_inner = loc_worst;
         }
-        fesetround(FE_UPWARD); /* master thread must stay upward after the region */
+        iv_set_upward(); /* master thread must stay upward after the region */
     }
 
     iv_t res = iv_add(iv_pt(worst_inner), tail);
@@ -615,7 +614,7 @@ static iv_t b2_t1(iv_t sb, iv_t ts, iv_t sig, iv_t al) {
 }
 
 static void certify_angular_B2_osc(int Nt, int Ns, double *worst_1_3, double *worst_1_8) {
-    fesetround(FE_UPWARD); /* every certify_* runs ALL its arithmetic (also outside OpenMP regions) upward */
+    iv_set_upward(); /* every certify_* runs ALL its arithmetic (also outside OpenMP regions) upward */
     const double w_split = 0.12;
     double wnodes[16384];
     int n_wnodes = 0;
@@ -635,7 +634,7 @@ static void certify_angular_B2_osc(int Nt, int Ns, double *worst_1_3, double *wo
     double w13 = 0.0, w18 = 0.0;
     #pragma omp parallel
     {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         double loc_13 = 0.0, loc_18 = 0.0;
         #pragma omp for schedule(dynamic, 1)
         for (int idx = 0; idx < Nt * Ns; idx++) {
@@ -720,7 +719,7 @@ static void certify_angular_B2_osc(int Nt, int Ns, double *worst_1_3, double *wo
             if (loc_13 > w13) w13 = loc_13;
             if (loc_18 > w18) w18 = loc_18;
         }
-        fesetround(FE_UPWARD); /* master thread must stay upward after the region */
+        iv_set_upward(); /* master thread must stay upward after the region */
     }
     *worst_1_3 = w13;
     *worst_1_8 = w18;
@@ -823,7 +822,7 @@ static inline iv_t b1_qtilde_val(iv_t u, iv_t ts, iv_t lam) {
 }
 
 static void certify_angular_B1_osc(int Nt_4a, int Nt_4b, int Nt_4c, int Nl, double *worst_1_3, double *worst_1_8) {
-    fesetround(FE_UPWARD); /* every certify_* runs ALL its arithmetic (also outside OpenMP regions) upward */
+    iv_set_upward(); /* every certify_* runs ALL its arithmetic (also outside OpenMP regions) upward */
     double w13 = 0.0, w18 = 0.0;
 
     /* Region 4a: t* in [1/8, 0.50], sigma in [0, 1] using exact factored B2 representation:
@@ -847,7 +846,7 @@ static void certify_angular_B1_osc(int Nt_4a, int Nt_4b, int Nt_4c, int Nl, doub
 
     #pragma omp parallel
     {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         double loc_13 = 0.0, loc_18 = 0.0;
         #pragma omp for schedule(dynamic, 1)
         for (int idx = 0; idx < Nt_4a * Nl; idx++) {
@@ -933,7 +932,7 @@ static void certify_angular_B1_osc(int Nt_4a, int Nt_4b, int Nt_4c, int Nl, doub
             if (loc_18 > w18) w18 = loc_18;
             if (loc_13 > w13) w13 = loc_13;
         }
-        fesetround(FE_UPWARD); /* master thread must stay upward after the region */
+        iv_set_upward(); /* master thread must stay upward after the region */
     }
 
     /* Region 4b: t* in [0.50, 0.96], lambda in [0, 1], normalized w in [0, 1] with u = x_*(t*)*w */
@@ -956,7 +955,7 @@ static void certify_angular_B1_osc(int Nt_4a, int Nt_4b, int Nt_4c, int Nl, doub
 
     #pragma omp parallel
     {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         double loc_worst = 0.0;
         #pragma omp for schedule(dynamic, 1)
         for (int idx = 0; idx < Nt_4b * Nl; idx++) {
@@ -1044,7 +1043,7 @@ static void certify_angular_B1_osc(int Nt_4a, int Nt_4b, int Nt_4c, int Nl, doub
             if (loc_worst > w18) w18 = loc_worst;
             if (loc_worst > w13) w13 = loc_worst;
         }
-        fesetround(FE_UPWARD); /* master thread must stay upward after the region */
+        iv_set_upward(); /* master thread must stay upward after the region */
     }
 
     /* Region 4c: t* in [0.96, 1.00], direct u in [0, 2.00] (since x_*(0.96) = 2.292 > 2.00)
@@ -1069,7 +1068,7 @@ static void certify_angular_B1_osc(int Nt_4a, int Nt_4b, int Nt_4c, int Nl, doub
 
     #pragma omp parallel
     {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
         double loc_worst = 0.0;
         #pragma omp for schedule(dynamic, 1)
         for (int idx = 0; idx < Nt_4c * Nl; idx++) {
@@ -1168,7 +1167,7 @@ static void certify_angular_B1_osc(int Nt_4a, int Nt_4b, int Nt_4c, int Nl, doub
             if (loc_worst > w18) w18 = loc_worst;
             if (loc_worst > w13) w13 = loc_worst;
         }
-        fesetround(FE_UPWARD); /* master thread must stay upward after the region */
+        iv_set_upward(); /* master thread must stay upward after the region */
     }
 
     *worst_1_3 = w13;
@@ -1194,7 +1193,7 @@ int main(int argc, char **argv) {
     certify_radial_prolate_osc(Nb, Ng, &rad_tot, &rad_in, &rad_tail);
     certify_angular_B2_osc(Nt_b2, Ns_b2, &b2_13, &b2_18);
     certify_angular_B1_osc(Nt_4a, Nt_4b, Nt_4c, Nl_b1, &b1_13, &b1_18);
-    fesetround(FE_TONEAREST); /* only for decimal printing; all certification arithmetic is done */
+    iv_set_nearest(); /* only for decimal printing; all certification arithmetic is done */
 
     if (selftest) {
         printf("SELFTEST %.17g %.17g %.17g %.17g %.17g %.17g\n", bes_tot, rad_tot, b2_13, b2_18, b1_13, b1_18);
@@ -1223,27 +1222,27 @@ int main(int argc, char **argv) {
             Nb, Ng, Nt_b2, Ns_b2, Nt_4a, Nl_b1, Nt_4b, Nl_b1, Nt_4c, Nl_b1);
     fprintf(fp, "  \"bessel_osc\": {\n");
     fprintf(fp, "    \"C_osc_bessel_ub\": %.17g,\n", bes_tot);
-    fprintf(fp, "    \"C_osc_bessel_ub_str\": \"%.17g\",\n", nextafter(bes_tot, INFINITY));
+    fprintf(fp, "    \"C_osc_bessel_ub_str\": \"%.17g\",\n", iv_bit_up1(bes_tot));
     fprintf(fp, "    \"inner_ub\": %.17g,\n", bes_in);
     fprintf(fp, "    \"tail_ub\": %.17g\n", bes_tail);
     fprintf(fp, "  },\n");
     fprintf(fp, "  \"radial_prolate_osc\": {\n");
     fprintf(fp, "    \"C_osc_rad_ub\": %.17g,\n", rad_tot);
-    fprintf(fp, "    \"C_osc_rad_ub_str\": \"%.17g\",\n", nextafter(rad_tot, INFINITY));
+    fprintf(fp, "    \"C_osc_rad_ub_str\": \"%.17g\",\n", iv_bit_up1(rad_tot));
     fprintf(fp, "    \"inner_ub\": %.17g,\n", rad_in);
     fprintf(fp, "    \"tail_ub\": %.17g\n", rad_tail);
     fprintf(fp, "  },\n");
     fprintf(fp, "  \"angular_B2_osc_half\": {\n");
     fprintf(fp, "    \"C_osc_B2_ub\": %.17g,\n", b2_13);
-    fprintf(fp, "    \"C_osc_B2_ub_str\": \"%.17g\",\n", nextafter(b2_13, INFINITY));
+    fprintf(fp, "    \"C_osc_B2_ub_str\": \"%.17g\",\n", iv_bit_up1(b2_13));
     fprintf(fp, "    \"C_osc_B2_1_8_ub\": %.17g,\n", b2_18);
-    fprintf(fp, "    \"C_osc_B2_1_8_ub_str\": \"%.17g\"\n", nextafter(b2_18, INFINITY));
+    fprintf(fp, "    \"C_osc_B2_1_8_ub_str\": \"%.17g\"\n", iv_bit_up1(b2_18));
     fprintf(fp, "  },\n");
     fprintf(fp, "  \"angular_B1_osc_half\": {\n");
     fprintf(fp, "    \"C_osc_B1_ub\": %.17g,\n", b1_13);
-    fprintf(fp, "    \"C_osc_B1_ub_str\": \"%.17g\",\n", nextafter(b1_13, INFINITY));
+    fprintf(fp, "    \"C_osc_B1_ub_str\": \"%.17g\",\n", iv_bit_up1(b1_13));
     fprintf(fp, "    \"C_osc_B1_1_8_ub\": %.17g,\n", b1_18);
-    fprintf(fp, "    \"C_osc_B1_1_8_ub_str\": \"%.17g\"\n", nextafter(b1_18, INFINITY));
+    fprintf(fp, "    \"C_osc_B1_1_8_ub_str\": \"%.17g\"\n", iv_bit_up1(b1_18));
     fprintf(fp, "  }\n");
     fprintf(fp, "}\n");
     fclose(fp);

@@ -13,43 +13,41 @@
  *   P1r d=4 m=0 row:    grid check of U_0(X) <= X^2/8 + X/4 (the analytic row bound).
  *   P2  needle stack:   rho <= rho_n, lam <= x_t rho^{-2/d}, tiered.
  *
- * Only ingredient taken on trust beyond IEEE 754: glibc acos() error < 1e-13 relative
- * (documented max error is 1 ulp; we inflate by about 450 ulp). sqrt, +, -, *, / are
- * IEEE correctly rounded in the directed mode set below.
+ * Zero-libm directed-rounding arithmetic (MT-401): every elementary operation
+ * (including acos and sin) uses code/iv_zerolibm.h with hardware SSE/x87 rounding
+ * control and zero dependency on libm.so.6.
  *
- * Build: gcc -std=c99 -O2 -ffp-contract=off -frounding-math -fno-fast-math -o cert_O2 polya_4d5d_pillars_cert.c -lm
- *        gcc -std=c99 -O0 -ffp-contract=off -frounding-math -fno-fast-math -o cert_O0 polya_4d5d_pillars_cert.c -lm
+ * Build (zero libm, MT-401):
+ *   gcc -std=c99 -O2 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -o cert_O2 polya_4d5d_pillars_cert.c
+ *   gcc -std=c99 -O0 -ffp-contract=off -frounding-math -fno-fast-math -mno-fma -fno-builtin -o cert_O0 polya_4d5d_pillars_cert.c
  * Run:   ./cert_O2 d > out.json ; outputs of -O2 and -O0 must be byte identical.
  *
  * Signed-by: mik-tf <mik-tf@noreply.invalid>
  */
-#include <fenv.h>
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "iv_zerolibm.h"
 
-#pragma STDC FENV_ACCESS ON
+static const double PI_LO = IV_PI_LO;
+static const double PI_HI = IV_PI_HI;
 
-static const double PI_LO = 3.141592653589793;      /* < pi  (double nearest pi is below pi) */
-static const double PI_HI = 3.1415926535897936;     /* > pi  (next double up) */
+static double up_add(double a, double b) { return iv_add_ru(a, b); }
+static double dn_add(double a, double b) { return iv_add_rd(a, b); }
+static double up_sub(double a, double b) { return iv_sub_ru(a, b); }
+static double up_mul(double a, double b) { return iv_mul_ru(a, b); }
+static double dn_mul(double a, double b) { return iv_mul_rd(a, b); }
+static double up_div(double a, double b) { return iv_div_ru(a, b); }
+static double dn_div(double a, double b) { return iv_div_rd(a, b); }
+static double up_sqrt(double a) { return iv_sqrt_ru(a); }
+static double dn_sqrt(double a) { return iv_sqrt_rd(a); }
 
-static double up_add(double a, double b) { fesetround(FE_UPWARD); volatile double r = a + b; fesetround(FE_TONEAREST); return r; }
-static double dn_add(double a, double b) { fesetround(FE_DOWNWARD); volatile double r = a + b; fesetround(FE_TONEAREST); return r; }
-static double up_sub(double a, double b) { fesetround(FE_UPWARD); volatile double r = a - b; fesetround(FE_TONEAREST); return r; }
-static double up_mul(double a, double b) { fesetround(FE_UPWARD); volatile double r = a * b; fesetround(FE_TONEAREST); return r; }
-static double dn_mul(double a, double b) { fesetround(FE_DOWNWARD); volatile double r = a * b; fesetround(FE_TONEAREST); return r; }
-static double up_div(double a, double b) { fesetround(FE_UPWARD); volatile double r = a / b; fesetround(FE_TONEAREST); return r; }
-static double dn_div(double a, double b) { fesetround(FE_DOWNWARD); volatile double r = a / b; fesetround(FE_TONEAREST); return r; }
-static double up_sqrt(double a) { fesetround(FE_UPWARD); volatile double r = sqrt(a); fesetround(FE_TONEAREST); return r; }
-static double dn_sqrt(double a) { if (a <= 0) return 0; fesetround(FE_DOWNWARD); volatile double r = sqrt(a); fesetround(FE_TONEAREST); return r; }
-
-/* lower bound for acos(t), 0 <= t <= 1, t given as an upper bound of the true argument */
+/* certified zero-libm lower bound for acos(t), 0 <= t <= 1, t given as an upper bound */
 static double acos_lo(double t_up) {
     if (t_up >= 1.0) return 0.0;
-    volatile double r = acos(t_up);          /* round to nearest */
-    r = dn_mul(r, 1.0 - 1e-13);
-    return r > 0 ? r : 0.0;
+    if (t_up <= 0.0) return iv_ldexp_rd(PI_LO, -1);
+    iv r = iv_acos_pt(t_up);
+    return r.lo > 0.0 ? r.lo : 0.0;
 }
 
 /* upper bound for G_X(nu) = (sqrt(X^2-nu^2) - nu acos(nu/X)) / pi, nu >= 0, X > 0 exact doubles */
@@ -66,7 +64,7 @@ static double G_up(double X, double nu) {
 /* FLPS (3.2) upper bound on #{k: j_{nu,k} <= X} */
 static long row_count_up(double X, double nu) {
     double A = up_add(G_up(X, nu), 0.25);
-    return (long)floor(A);
+    return (long)iv_floor(A);
 }
 
 /* ball harmonic multiplicity in dimension n, degree l */
@@ -144,9 +142,11 @@ static void p0(int d) {
     double p = 1; for (int i = 0; i < d; i++) p = up_mul(p, fac);
     int fac_ok = (p <= 4.0);
     double L0 = dn_mul(fac, j2);
+    iv_set_nearest();
     printf("  \"P0\": {\"nu\": %.17g, \"j_lo\": %.17g, \"j2_lo\": %.17g, \"W_at_j2_lo\": %.17g, \"W_gt_1\": %s,"
            " \"fac\": %.17g, \"fac_pow_d_up\": %.17g, \"fac_ok\": %s, \"lam_floor\": %.17g},\n",
            nu, j, j2, Wj, Wj > 1.0 ? "true" : "false", fac, p, fac_ok ? "true" : "false", L0);
+    iv_set_upward();
 }
 
 /* ---------------- P1 ---------------- */
@@ -175,14 +175,19 @@ static void p1(int d, double X0, double Xmax, double h) {
         }
         X = Xn; ncell++;
     }
+    iv_set_nearest();
     printf("  \"P1\": {\"X0\": %.17g, \"Xmax\": %.17g, \"h\": %.17g, \"cells\": %ld, \"max_cell_ratio\": %.17g, \"max_at_X\": %.17g,\n    \"tiers\": [\n",
            X0, Xmax, h, ncell, maxR, maxR_at);
+    iv_set_upward();
     for (int t = 0; t < nt; t++) {
         /* E-lambda covered for every rho >= rho_t: lam <= Xcov^2 * rho_t^{2(d-1)/d}, rounded down */
         double rp = root_lo(tiers[t], 2 * (d - 1), d);        /* certified lower bound for rho_t^{2(d-1)/d} */
         double lamcov = dn_mul(dn_mul(Xcov[t], Xcov[t]), rp);
+        double mucov = dn_mul(Xcov[t], Xcov[t]);
+        iv_set_nearest();
         printf("      {\"rho_t\": %.17g, \"rho_pow_dm1_lo\": %.17g, \"X_cov\": %.17g, \"mu_cov\": %.17g, \"lam_cov_E\": %.17g, \"worst_cell_ratio\": %.17g, \"hit_Xmax\": %s}%s\n",
-               tiers[t], thr[t], Xcov[t], dn_mul(Xcov[t], Xcov[t]), lamcov, worst[t], dead[t] ? "false" : "true", t + 1 < nt ? "," : "");
+               tiers[t], thr[t], Xcov[t], mucov, lamcov, worst[t], dead[t] ? "false" : "true", t + 1 < nt ? "," : "");
+        iv_set_upward();
     }
     printf("    ]},\n");
 }
@@ -197,8 +202,10 @@ static void p1r(int d, double X0, double Xmax, double h) {
         if (gap > worst) { worst = gap; worst_at = X; }
         if (u > bnd) ok = 0;
     }
+    iv_set_nearest();
     printf("  \"P1r_m0_row\": {\"claim\": \"U_0(X) <= X^2/8 + X/4, hence N_0(lam;E) <= a^2 lam/8 + a sqrt(lam)/4\", \"X0\": %.17g, \"Xmax\": %.17g, \"points\": %ld, \"max_U0_minus_bound\": %.17g, \"at_X\": %.17g, \"ok\": %s},\n",
            X0, Xmax, n, worst, worst_at, ok ? "true" : "false");
+    iv_set_upward();
 }
 
 /* ---------------- P2: thin needle stack ---------------- */
@@ -220,9 +227,15 @@ static void p2(int d, int nslab, double xmax) {
         }
     }
     qsort(sg, ns, sizeof(Sig), cmp_sig);
-    /* slab grid on s in [0,1], doubled for [-1,0] */
+    /* slab grid on s in [0,1], doubled for [-1,0] (any monotone cut grid is valid) */
     double *s = malloc((nslab + 1) * sizeof(double));
-    for (int j = 0; j <= nslab; j++) s[j] = sin(1.5707963267948966 * (double)j / nslab);
+    for (int j = 0; j <= nslab; j++) {
+        iv sj, cj;
+        double ang = iv_div_ru(iv_mul_ru(1.5707963267948966, (double)j), (double)nslab);
+        if (ang > 1.5707963267948965) ang = 1.5707963267948965;
+        iv_sincos_pt_q1(ang, &sj, &cj);
+        s[j] = sj.lo;
+    }
     s[0] = 0.0; s[nslab] = 1.0;
     double *q2 = malloc(nslab * sizeof(double)), *ds = malloc(nslab * sizeof(double));
     for (int j = 0; j < nslab; j++) {
@@ -261,12 +274,14 @@ static void p2(int d, int nslab, double xmax) {
         }
         x = xn; ncell++;
     }
+    iv_set_nearest();
     printf("  \"P2\": {\"nslab\": %d, \"xmax_scan\": %.17g, \"n_sigma\": %ld, \"cells\": %ld, \"max_A\": %.17g, \"max_A_at_x\": %.17g,\n    \"tiers\": [\n",
            nslab, xmax, ns, ncell, Amax, Amax_at);
     for (int r = 0; r < nr; r++)
         printf("      {\"rho_n\": %.17g, \"x_cov\": %.17g, \"worst_ratio\": %.17g, \"hit_xmax\": %s}%s\n",
                rhon[r], xcov[r], worstR[r], dead[r] ? "false" : "true", r + 1 < nr ? "," : "");
     printf("    ]}\n");
+    iv_set_upward();
     free(sg); free(s); free(q2); free(ds);
 }
 
@@ -277,7 +292,8 @@ int main(int argc, char **argv) {
     double Xmax = argc > 2 ? atof(argv[2]) : 400.0;
     int nslab = argc > 3 ? atoi(argv[3]) : 24;
     double xm = argc > 4 ? atof(argv[4]) : 3000.0;
-    fesetround(FE_TONEAREST);
+    iv_init_rounding();
+    iv_init_tables();
     printf("{\n  \"d\": %d,\n", d);
     p0(d);
     double X0 = (d == 4) ? 4.0 : 4.5;   /* X0^2 = 16 resp. 20.25, below the P0 floor */

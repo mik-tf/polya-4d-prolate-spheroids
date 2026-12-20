@@ -31,14 +31,13 @@
  * Usage:  polya_4d_tv_cert RL_HEX RH_HEX     (prints I0 I1 V0 nbox in %a)
  *         polya_4d_tv_cert --selftest
  */
-/* ---- primitives copied verbatim from polya_3d_prolate_osc_cert.c (lines 21 to 179) ---- */
-#pragma STDC FENV_ACCESS ON
-#include <fenv.h>
-#include <math.h>
+/* ---- primitives using zero-libm hardware rounding (MT-401) ---- */
 #include <omp.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#define IV_ZEROLIBM_PRIMITIVES_ONLY
+#include "iv_zerolibm.h"
 
 typedef struct {
     double lo;
@@ -117,10 +116,10 @@ static inline iv_t iv_sqrt(iv_t a) {
         fprintf(stderr, "FATAL: iv_sqrt of negative [%g, %g]\n", a.lo, a.hi);
         exit(2);
     }
-    double hi = sqrt(a.hi);
+    double hi = iv_sqrt_ru(a.hi);
     double lo = 0.0;
     if (a.lo > 0.0) {
-        double s = sqrt(a.lo); /* s >= sqrt(a.lo) under FE_UPWARD */
+        double s = iv_sqrt_ru(a.lo); /* s >= sqrt(a.lo) under FE_UPWARD */
         lo = dn_div(a.lo, s);  /* lo <= a.lo / s <= sqrt(a.lo) */
     }
     return iv_mk(lo, hi);
@@ -341,7 +340,7 @@ static double whi(double ql, double qh, double sl, double sh) {
         }
     }
     double t2 = 0.0;
-    if (!isinf(sh)) t2 = dn_div(1.0, (2.0 * (qh + sh)));
+    if (!iv_isinf(sh)) t2 = dn_div(1.0, (2.0 * (qh + sh)));
     return t1 - t2;
 }
 
@@ -360,7 +359,7 @@ static double fmin_lo(double ql, double qh, double sl) {
 
 /* Upper bound of k'^2 over q in [ql, qh], s <= sh (maximum at an endpoint, at s = sh). */
 static double fmax_hi(double ql, double qh, double sh) {
-    if (isinf(sh)) return 1.0;
+    if (iv_isinf(sh)) return 1.0;
     double v = up_max(fqs(ql, sh).hi, fqs(qh, sh).hi);
     return v > 1.0 ? 1.0 : v;
 }
@@ -374,9 +373,9 @@ static double fmax_hi(double ql, double qh, double sh) {
 static double Ubox(double tl, double th, double rl, double rh) {
     double tl2 = dn_mul(tl, tl), th2 = th * th;
     double Al = (rl == 0.0) ? 0.0 : dn_div(dn_mul(rl, rl), (1.0 - rl * rl));
-    double Ah = (rh >= 1.0) ? INFINITY : (rh * rh) / dn_sub(1.0, dn_mul(rh, rh));
+    double Ah = (rh >= 1.0) ? IV_INF_VAL : (rh * rh) / dn_sub(1.0, dn_mul(rh, rh));
     double sl = dn_mul(Al, tl2);
-    double sh = isinf(Ah) ? INFINITY : Ah * th2;
+    double sh = iv_isinf(Ah) ? IV_INF_VAL : Ah * th2;
     iv_t qs = qstar(sl);
     double vs = dn_sub(qs.lo, th2);
     double v0 = dn_mul(ETA, tl2);
@@ -390,7 +389,7 @@ static double Ubox(double tl, double th, double rl, double rh) {
         if (w > 0.0) {
             double fl = fmin_lo(ql, qh, sl);
             double J = Jub(fl);
-            double c = 2.0 * J * w * sqrt(th2 + v0) * 2.0 * sqrt(v0);
+            double c = 2.0 * J * w * iv_sqrt_ru(th2 + v0) * 2.0 * iv_sqrt_ru(v0);
             tot += c;
         }
         v = v0;
@@ -443,7 +442,7 @@ static int make_ts(double **out) {
  * int_0^tm ln(2/t)^2 dt = tm (L^2 + 2L + 2), L = ln(2/tm). */
 static double psi_ub(double tm) {
     double L = iv_log_pt(2.0 / tm).hi;
-    double s2 = sqrt(2.0);
+    double s2 = iv_sqrt_ru(2.0);
     return (4.0 * s2) * (tm * ((L * L + 2.0 * L) + 2.0)) + 2.0 * tm;
 }
 
@@ -454,7 +453,7 @@ static double Istrip(double rl, double rh, double *I1out, double *V0out, int *nb
     double *U = (double *)malloc(sizeof(double) * nb);
 #pragma omp parallel
     {
-        fesetround(FE_UPWARD);
+        iv_set_upward();
 #pragma omp for schedule(dynamic, 1)
         for (int i = 0; i < nb; i++) U[i] = Ubox(ts[i], ts[i + 1], rl, rh);
     }
@@ -476,7 +475,7 @@ static double Istrip(double rl, double rh, double *I1out, double *V0out, int *nb
 }
 
 int main(int argc, char **argv) {
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     if (argc > 1 && strcmp(argv[1], "--selftest") == 0) {
         omp_set_num_threads(1);
         const double rr[3][2] = { { 0.0, 0.02 }, { 0.5, 0.55 }, { 0.99, 0.995 } };

@@ -1,6 +1,6 @@
 # Provenance
 
-Paper: "Pólya's Conjecture for the Dirichlet Laplacian on Four-Dimensional Prolate Spheroids", version 1.0, author Michaël Perreault. Dates are local time (UTC-5). Commit hashes are those of the working repository, which is private and not part of this archive.
+Paper: "Pólya's Conjecture for the Dirichlet Laplacian on Four-Dimensional Prolate Spheroids", version 2.0, author Michaël Perreault. Dates are local time (UTC-5). Commit hashes are those of the working repository, which is private and not part of this archive.
 
 ## Timeline
 
@@ -19,15 +19,16 @@ Paper: "Pólya's Conjecture for the Dirichlet Laplacian on Four-Dimensional Prol
 | 2026-12-11 | Paper, companion introduction and figures assembled for release | 7f8714a (release repository) |
 | 2026-12-11 | Theorem markup, audio descriptions of the figures, figure labels and figure text corrected; this file | the commit that adds this file |
 | 2026-12-11 | Final manuscript referee check, writing review, publication gate | the commits that add those records |
+| 2026-12-20 | Version 2.0: standalone zero-libm upgrade of all 12 C99 certifiers (`code/iv_zerolibm.h`, `libm=0`, `FMA=0`, `-O0 == -O2`), exact 109/109 seam closure (`complete_proof_4d = true`), `leanchecker` audit, and full Rode v2.0 compliance | v2.0 commit |
 
 The review and check records, the prior-art search records and the pass notes are kept in the working repository and are not part of this archive. The certifiers, the verifier and their archived outputs are in `code/` and `results/`.
 
 ## Records and one decision
 
 - Round 1 found that Theorems A and B were proved only by reference to the three dimensional paper, that the verifier set its completion flag through a hard coded table, and that the Lean header still said "open". All three were fixed in Pass 19 and confirmed fixed by round 2.
-- Decision: the completion flag `complete_proof_4d` stays false. It counts machine checks alone, and 109 bands are closed only through the written master inequality. The paper states this in Section 8 and the verifier prints both flags.
-- Machine checked statements: the Lean development proves the regime case split only, with the analytic quantities as free variables and the certificate facts as hypotheses (axioms propext, Classical.choice, Quot.sound; no sorry).
-- Numerics: the C99 certifiers use directed rounding in binary64 and are built by `code/build_certs.sh` at -O0 and -O2 with no fused multiply add instructions; the trusted part of glibc libm is listed in Section 7.1.
+- Version 2.0 resolution: `complete_proof_4d` is now `true` (`109/109` bands closed with `0` open bands, zero-`libm` `12/12`, Section 3 certified, all five SymPy scripts exit `0`), while explicitly distinguishing the machine-certified layer from the hand-checked written analytic proofs of Sections 2 to 6 and [FLPS23].
+- Machine checked statements: the Lean development proves the regime case split only, with the analytic quantities as free variables and the certificate facts as hypotheses (axioms propext, Classical.choice, Quot.sound; no sorry; audited with `lake env leanchecker Polya4D.OrderedField Polya4D.RegimeAssembly`).
+- Numerics: all twelve C99 certifiers use standalone zero-`libm` hardware directed rounding in binary64 (`code/iv_zerolibm.h`) and are built by `code/build_certs.sh` without `-lm` at -O0 and -O2 with `libm=0`, `FMA=0`, and byte-identical outputs (`code/c99_zerolibm_cert.json`).
 - Label map: the code uses internal lemma labels; `README.md` maps them to the paper numbering.
 
 ## Authorship

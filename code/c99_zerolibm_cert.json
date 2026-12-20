@@ -1,0 +1,241 @@
+{
+  "certificate": "polya_4d_prolate_c99_zerolibm_cert",
+  "version": "2.0",
+  "date": "2026-12-20",
+  "compiler": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0",
+  "flags": "-std=c99 -frounding-math -fno-fast-math -ffp-contract=off -mno-fma -fno-builtin",
+  "link_libm": false,
+  "libm": 0,
+  "fma": 0,
+  "FMA": 0,
+  "compare": "-O0 == -O2",
+  "header": "code/iv_zerolibm.h",
+  "binaries": [
+    {
+      "name": "polya_4d5d_compact_cert",
+      "source": "code/polya_4d5d_compact_cert.c",
+      "needed_O0": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "--selftest (d=4)",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 752,
+      "stdout_sha256": "1598956351f5b6309442f961f752a58538b342c49c5cb2ebd36402e092d78893",
+      "matches_results": "results/compact_cert_d4.json"
+    },
+    {
+      "name": "polya_4d5d_eps_c99",
+      "source": "code/polya_4d5d_eps_c99.c",
+      "needed_O0": [
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "full (nu = 1/2..100)",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 16025,
+      "stdout_sha256": "40cf8b448a6842ecfc67be509ba0b86b286cefb6d3ce1dac77258ff1de332b36",
+      "matches_results": "code/polya_4d5d_eps_c99_out.txt"
+    },
+    {
+      "name": "polya_4d5d_hf_cert",
+      "source": "code/polya_4d5d_hf_cert.c",
+      "needed_O0": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "full 31-strip (d=4, -O0 == -O2) + 992 sub-strips",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 9817,
+      "stdout_sha256": "08a8c44bf88896e5502d16431d8f11211cf8ee7c7fd93a1173208b16c7ba503f",
+      "matches_results": "results/hf_cert_d4.json"
+    },
+    {
+      "name": "polya_4d5d_pillars_cert",
+      "source": "code/polya_4d5d_pillars_cert.c",
+      "needed_O0": [
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "full (d=4 and d=5, -O0 == -O2)",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 4435,
+      "stdout_sha256": "34a8dd1aa8aaabe6ff689df7a7d1a12a5cf439327dad1df5409b36c933d6e20c",
+      "matches_results": "results/pillars_cert_d4.json"
+    },
+    {
+      "name": "polya_4d_defect_cert",
+      "source": "code/polya_4d_defect_cert.c",
+      "needed_O0": [
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "full",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 815,
+      "stdout_sha256": "3ce6efbd6bce2caff53095f0cc5bb1ed44fb50ae9b2b36b74e86a3c9ae3a707d",
+      "matches_results": "results/defect_cert_d4.json"
+    },
+    {
+      "name": "polya_4d_hf3_needle_cert",
+      "source": "code/polya_4d_hf3_needle_cert.c",
+      "needed_O0": [
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "full uniform needle tail (0, 1/50]",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 2645,
+      "stdout_sha256": "83c54cb1a2cdfb240bf840970f506a59d6b64e0838be1b8656142195a740fc85",
+      "matches_results": "results/hf3_needle_cert_d4.json"
+    },
+    {
+      "name": "polya_4d_lemma35_windows_cert",
+      "source": "code/polya_4d_lemma35_windows_cert.c",
+      "needed_O0": [
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "full",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 1349,
+      "stdout_sha256": "e931647088afbdc7d6e2463005e53fe31de4ef87a5c2b436159c96805bbc6ee4",
+      "matches_results": "results/polya_4d_lemma35_windows_cert.json"
+    },
+    {
+      "name": "polya_4d_lemma36_riccati_cert",
+      "source": "code/polya_4d_lemma36_riccati_cert.c",
+      "needed_O0": [
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "full",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 49673,
+      "stdout_sha256": "bc65700bcaab0b30703b28aa04b8ceda27809404133cf7b22c2e60939ccf860d",
+      "matches_results": "results/polya_4d_lemma36_riccati_cert.json"
+    },
+    {
+      "name": "polya_4d_lemma37_angular_floor_cert",
+      "source": "code/polya_4d_lemma37_angular_floor_cert.c",
+      "needed_O0": [
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "full",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 1426,
+      "stdout_sha256": "0156dad4f217b5d6b9f61105dc13135134df31a9f6b88b93dd2b2f254a1197a6",
+      "matches_results": "results/polya_4d_lemma37_angular_floor_cert.json"
+    },
+    {
+      "name": "polya_4d_needle_hf_cert",
+      "source": "code/polya_4d_needle_hf_cert.c",
+      "needed_O0": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "needle_00 (-O0 == -O2) + 25 runs (400 sub-strips)",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 6567,
+      "stdout_sha256": "7b578fce3f37878c3a7ffeebf20699b2a66df60de627580808c2f8effef5e72b",
+      "matches_results": "results/needle_hf_d4.json"
+    },
+    {
+      "name": "polya_4d_prop34_osc_cert",
+      "source": "code/polya_4d_prop34_osc_cert.c",
+      "needed_O0": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "--selftest (-O0 == -O2) + full 6-constant run byte-identical to results/polya_4d_prop34_osc_cert.json",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 128,
+      "stdout_sha256": "7dd05e09c48d802ad770b99d2c694b2b0b3de076a596338b1b0d8afba4220e6e",
+      "matches_results": "results/polya_4d_prop34_osc_cert.json"
+    },
+    {
+      "name": "polya_4d_tv_cert",
+      "source": "code/polya_4d_tv_cert.c",
+      "needed_O0": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "needed_O2": [
+        "libgomp.so.1",
+        "libc.so.6"
+      ],
+      "libm": 0,
+      "fma_O0": 0,
+      "fma_O2": 0,
+      "mode": "--selftest (-O0 == -O2)",
+      "compare": "-O0 == -O2",
+      "stdout_bytes": 769,
+      "stdout_sha256": "0b90f75a572f167d6247c4c0dd85dd6efa6598c2e3a096f8b39fd8dbb4a9f753",
+      "matches_results": "results/tv_cert_d4.json"
+    }
+  ]
+}

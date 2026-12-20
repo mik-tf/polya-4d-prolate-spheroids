@@ -24,33 +24,27 @@
  *
  * Arithmetic: rounding mode FE_UPWARD throughout; lower bounds by negation.
  * Only + - * / and sqrt (correctly rounded in IEEE 754); no libm elementary
- * function.  Build:
+ * function.  Build (zero libm, MT-401):
  *   gcc -std=c99 -O0|-O2 -frounding-math -fno-fast-math -ffp-contract=off \
- *       -mno-fma polya_4d_lemma37_angular_floor_cert.c -lm
- * The -O0 and -O2 outputs must be bit-identical and objdump must show 0 FMA.
+ *       -mno-fma -fno-builtin polya_4d_lemma37_angular_floor_cert.c
+ * The -O0 and -O2 outputs must be bit-identical, readelf -d has 0 libm, and objdump shows 0 FMA.
  *
  * Signed-by: mik-tf <mik-tf@noreply.invalid>
  */
 #include <stdio.h>
-#include <math.h>
-#include <fenv.h>
 #include <stdlib.h>
-#pragma STDC FENV_ACCESS ON
+#define IV_ZEROLIBM_PRIMITIVES_ONLY
+#include "iv_zerolibm.h"
 
-static inline double dn_add(double a, double b) { return -((-a) + (-b)); }
-static inline double dn_sub(double a, double b) { return -(b - a); }
-static inline double dn_mul(double a, double b) { return -((-a) * b); }
-static inline double dn_div(double a, double b) { return -((-a) / b); }
-static inline double up_add(double a, double b) { return a + b; }
-static inline double up_sub(double a, double b) { return a - b; }
-static inline double up_mul(double a, double b) { return a * b; }
-static inline double up_div(double a, double b) { return a / b; }
-static inline double dn_sqrt(double a) {
-    if (!(a > 0.0)) return 0.0;
-    double s = sqrt(a);
-    while (s > 0.0 && up_mul(s, s) > a) s = nextafter(s, 0.0);
-    return s;
-}
+static inline double dn_add(double a, double b) { return iv_add_rd(a, b); }
+static inline double dn_sub(double a, double b) { return iv_sub_rd(a, b); }
+static inline double dn_mul(double a, double b) { return iv_mul_rd(a, b); }
+static inline double dn_div(double a, double b) { return iv_div_rd(a, b); }
+static inline double up_add(double a, double b) { return iv_add_ru(a, b); }
+static inline double up_sub(double a, double b) { return iv_sub_ru(a, b); }
+static inline double up_mul(double a, double b) { return iv_mul_ru(a, b); }
+static inline double up_div(double a, double b) { return iv_div_ru(a, b); }
+static inline double dn_sqrt(double a) { return iv_sqrt_rd(a); }
 
 typedef struct { double lo, hi; } I;
 static I ipt(double x) { I r = {x, x}; return r; }
@@ -73,7 +67,7 @@ static I idiv_pos(I a, double d) { /* d > 0 exact double */
     I r = {dn_div(a.lo, d), up_div(a.hi, d)};
     return r;
 }
-static double iabs_hi(I a) { double x = fabs(a.lo), y = fabs(a.hi); return x > y ? x : y; }
+static double iabs_hi(I a) { double x = iv_fabs(a.lo), y = iv_fabs(a.hi); return x > y ? x : y; }
 
 /* Constants kept volatile so the compiler cannot fold inexact quotients. */
 static volatile double V_PI_LO = 3.141592653589793115997963468544185161590576171875;
@@ -90,12 +84,12 @@ static void req(int ok, const char *what) {
 
 /* Print a lower bound (rounded toward -inf) and an upper bound (toward +inf). */
 static void pr_lo(const char *key, double x, int comma) {
-    fesetround(FE_DOWNWARD);
+    iv_set_downward();
     printf("  \"%s\": \"%.12f\", \"%s_hex\": \"%a\"%s\n", key, x, key, x, comma ? "," : "");
-    fesetround(FE_UPWARD);
+    iv_set_upward();
 }
 static void pr_hi(const char *key, double x, int comma) {
-    fesetround(FE_UPWARD);
+    iv_set_upward();
     printf("  \"%s\": \"%.12f\", \"%s_hex\": \"%a\"%s\n", key, x, key, x, comma ? "," : "");
 }
 
@@ -164,7 +158,7 @@ static double jmin_dn(double T_hi, int Nt, int Ns, double *t_at) {
 }
 
 int main(void) {
-    if (fesetround(FE_UPWARD) != 0) { fprintf(stderr, "cannot set FE_UPWARD\n"); return 2; }
+    iv_init_rounding();
 
     /* CHECK A */
     double A = up_div(V_2262, V_1000);                 /* A >= 2.262 */
