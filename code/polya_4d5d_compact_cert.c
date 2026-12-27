@@ -402,11 +402,11 @@ static int radial_zeros_ub(int tn, double Lam_lb, double c2_hi, double sh0_hi, d
      * nu^2 - 1/4 = (tn^2 - 1)/4 >= 0 exactly (tn odd or even integer), so Q is increasing on (0, mu_0].
      * The regular solution has theta = 0 at mu = 0 (v ~ sinh^{nu+1/2}); theta <= pi/2 while Q <= 0. */
     double m2_m025 = ((double)tn * (double)tn - 1.0) / 4.0; /* exact: small integers / 4 */
-    double Q_end = up_sub(up_sub(up_mul(c2_hi, ch2_hi), Lam_lb), up_add(0.25, dn_div(m2_m025, sh2_hi)));
+    double Q_end = up_sub(up_sub(up_mul(c2_hi, ch2_hi), Lam_lb), dn_add(0.25, dn_div(m2_m025, sh2_hi)));
     if (Q_end <= 0.0) return 0;
 
     /* turning point lower bound s_* (sinh^2): c2_hi s^2 + B s - m2_m025 = 0 */
-    double B = up_sub(c2_hi, up_add(Lam_lb, 0.25));
+    double B = up_sub(c2_hi, dn_add(Lam_lb, 0.25));
     double s_star_lo;
     if (m2_m025 == 0.0) {
         s_star_lo = (B >= 0.0) ? 0.0 : dn_div(-B, c2_hi);
@@ -423,13 +423,13 @@ static int radial_zeros_ub(int tn, double Lam_lb, double c2_hi, double sh0_hi, d
     if (mu_start > 0.0) {
         sinh_cosh_iv(mu_start, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
         double s2h = up_mul(sh_hi, sh_hi);
-        double q_chk = up_sub(up_sub(up_mul(c2_hi, up_add(1.0, s2h)), Lam_lb), up_add(0.25, dn_div(m2_m025, s2h)));
+        double q_chk = up_sub(up_sub(up_mul(c2_hi, up_add(1.0, s2h)), Lam_lb), dn_add(0.25, dn_div(m2_m025, s2h)));
         while (mu_start > 0.0 && q_chk > 0.0) {
             mu_start = dn_mul(mu_start, 0.999);
             if (mu_start < 1e-12) { mu_start = 0.0; break; }
             sinh_cosh_iv(mu_start, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
             s2h = up_mul(sh_hi, sh_hi);
-            q_chk = up_sub(up_sub(up_mul(c2_hi, up_add(1.0, s2h)), Lam_lb), up_add(0.25, dn_div(m2_m025, s2h)));
+            q_chk = up_sub(up_sub(up_mul(c2_hi, up_add(1.0, s2h)), Lam_lb), dn_add(0.25, dn_div(m2_m025, s2h)));
         }
     }
 
@@ -446,7 +446,7 @@ static int radial_zeros_ub(int tn, double Lam_lb, double c2_hi, double sh0_hi, d
         sinh_cosh_iv(mu_r, &sh_lo, &sh_hi, &ch_lo, &ch_hi);
         double s2h = up_mul(sh_hi, sh_hi);
         double c2h = up_add(1.0, s2h);
-        double q_hi = up_sub(up_sub(up_mul(c2_hi, c2h), Lam_lb), up_add(0.25, dn_div(m2_m025, s2h)));
+        double q_hi = up_sub(up_sub(up_mul(c2_hi, c2h), Lam_lb), dn_add(0.25, dn_div(m2_m025, s2h)));
         if (q_hi <= 0.0) {
             /* Q <= 0 on this slab: the true theta stays <= pi/2; raise the bound to pi/2 */
             if (ph.k_pi != 0 || ph.rem > half_pi) {
@@ -495,7 +495,7 @@ static int count_prolate_ub(double rho_lo, double rho_hi, double lam_hi, int *ou
         int tn = 2 * m + D - 3;
         long long mult = (D == 4) ? (long long)(2 * m + 1) : (long long)(m + 1) * (long long)(m + 1);
         double m2_m025 = ((double)tn * (double)tn - 1.0) / 4.0;
-        double Lam_cap = up_sub(c2_ch2_hi, up_add(0.25, dn_div(m2_m025, sh2_hi)));
+        double Lam_cap = up_sub(c2_ch2_hi, dn_add(0.25, dn_div(m2_m025, sh2_hi)));
         /* Lam_{nu,j} >= nu(nu+1) = tn(tn+2)/4 (eta^2 term is PSD): no radial zero once that is >= Lam_cap */
         if (dn_div((double)tn * (double)(tn + 2), 4.0) >= Lam_cap) break;
 

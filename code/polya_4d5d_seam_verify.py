@@ -56,7 +56,7 @@ PINS = {
     "code/polya_4d5d_pillars_cert.c": "605cb405d5d219977172c4381f25f835774b0c9d83ffc06a336b9d563ffd386d",
     "results/pillars_cert_d4.json": "34a8dd1aa8aaabe6ff689df7a7d1a12a5cf439327dad1df5409b36c933d6e20c",
     "results/pillars_cert_d5.json": "a86a3a1b1535780cef85e6809689737eea31e8fe879b932b1bd48011b9de5a7f",
-    "code/polya_4d5d_compact_cert.c": "88de79fa3927640fb354008b223acf390ac858ced8ec0d9e589be947cd2c1a9d",
+    "code/polya_4d5d_compact_cert.c": "30f50c03cddcd4df571af063c7317c12e6f547b3b2a80665590dfbde05eca52f",
     "results/compact_cert_d4.json": "ee4b7e347ae6e254c8c73c0a32f4d5291b1af0c71db96889bc8c9d21df4b1112",
     "results/compact_cert_d5.json": "d6ea1952fc6e87e054b7c506464338996ca0379cf796b4ccd6a5ce40718d766c",
     "results/compact_cert_d4_edge.json": "5fb44dfdc42a6a58c5818bf800b9350b825273826281caffe77965c49e404b23",

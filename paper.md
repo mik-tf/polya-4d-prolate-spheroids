@@ -98,7 +98,9 @@ so the claim is equivalent to $S\ge n_2$. Now $S$ is the positive root of $q(s)=
 
 (c) The angular window slack factors through an identity for a quantity $U_2$, verified symbolically, and the curvature constants are enclosed slab by slab.
 
-(d) Put $R_0(t)=\big[(\pi/\sqrt2)(1-t)/E(t)\big]^{2/3}$, where $E(t)$ is the complete elliptic integral of the second kind, bounded above by a monotone upper Riemann sum with $N=4096$ cells. Since $R_0$ is decreasing in $t$, right endpoints suffice. This gives
+(d) Put $E(t)=\int_0^1\sqrt{(1-v^2)/(1-tv^2)}\,dv$ and $R_0(t)=\big[(\pi/\sqrt2)(1-t)/E(t)\big]^{2/3}$. With $\eta=s_0 v$ ($s_0=\sqrt{t_*}$, $w=\mathrm{artanh}\,\eta$, $dw=s_0(1-t_* v^2)^{-1}\,dv$) and $q_1=2s_0[m^2+c^2(1-t_*)^2]$, the inequality $1-t_* v^2\ge 1-t_*$ gives $\frac{m^2}{1-t_*}+c^2(1-t_* v^2)\le \frac{q_1}{2s_0(1-t_*)^2}(1-t_* v^2)$, whence
+$$I_\theta=\frac2\pi\int_0^{w_0}\sqrt{F(w)}\,dw\le\frac{\sqrt2}{\pi(1-t_*)}\,s_0^{3/2}\sqrt{q_1}\,E(t_*)=\frac{\sqrt2}{\pi(1-t_*)}\,a^{3/2}E(t_*),$$
+and therefore $a\ge R_0(t_*)\,I_\theta^{2/3}$. Because the integrand of $E(t)$ is decreasing in $v\in[0,1]$, $E(t)$ is bounded above by a left Riemann sum with $N=4096$ cells (`code/polya_4d_lemma35_windows_cert.c`). Since $R_0$ is decreasing in $t$, right endpoints suffice. This gives
 $$\begin{aligned}E(\tfrac18)&\le0.798406707895031, & E(\tfrac13)&\le0.823232697788123,\\ R_0(\tfrac18)&\ge1.809724644381199, & R_0(\tfrac13)&\ge1.479156078994349,\end{aligned}$$
 and with the floors of Lemma 3.7, $a\ge1.928354496374184$ for $t\le\tfrac18$ and $a\ge1.517570964165007$ for $t\le\tfrac13$. $\square$
 
@@ -133,13 +135,13 @@ The certified values are: $\alpha_{\mathrm{airy}}\in[0.729011132947104,\,0.72901
 
 **Lemma 3.7.** For every angular state with index $k\ge1$ the angular action satisfies $I_\theta\ge1.039208065619$ when $t_*\le\tfrac13$ and $I_\theta\ge1.099921171274$ when $t_*\le\tfrac18$. In particular $I_\theta$ exceeds the floors $1.03203$ and $1.09519$ used in Theorem B.
 
-*Proof.* Put $x=\mathrm{artanh}\eta$. The angular equation becomes $S''+FS=0$ with $F=F(0)(1-s^2)(1-\sigma t_*s^2)$ in the rescaled variable $s=x/x_*$, and $a=x_*\sqrt{F(0)}$.
+*Proof.* Put $x=\mathrm{artanh}\,\eta$, $x_*=\mathrm{artanh}\,\eta_*$ ($\eta_*=\sqrt{t_*}$), $u=x/x_*$, and $s=\eta/\eta_*=\tanh(x)/\tanh(x_*)$. Then $S_{xx}+FS=0$ with $F=F(0)(1-s^2)(1-\sigma t_* s^2)$ ($\sigma\in[0,1)$) and $a=x_*\sqrt{F(0)}$. Because $x\mapsto\tanh(x)/x$ decreases on $(0,\infty)$, we have $s\ge u$ on $[0,x_*]$, so $1-s^2\le 1-u^2$ and $x_*^2 F\le a^2(1-u^2)$.
 
-(i) A state with $k\ge1$ has a zero or is odd, so by min max it dominates the problem with $\varphi(0)=0$.
+(i) A state with $k\ge1$ has a zero or is odd, so by min max it dominates the problem with $\varphi(0)=0$, giving $\int_0^1(\varphi'^2-a^2(1-u^2)\varphi^2)\,du\le\int_0^1(\varphi'^2-x_*^2 F\varphi^2)\,du\le0$.
 
 (ii) Let $v$ solve $v''+A^2(1-u^2)v=0$, $v(0)=0$, $v'(0)=1$. Sturm comparison gives $v>0$ on the relevant interval. A Taylor series with $N=40$ terms and explicit remainder gives $v'(1;2.262)\ge0.000733438>0$, and Picone's identity then gives $a>2.262$. (The probe at $A=2.2632$ gives $-5.9\cdot10^{-5}$, so the bound is close to sharp.)
 
-(iii) Then $I_\theta=(2/\pi)aJ\ge(2/\pi)A\,J(t,1)$ with
+(iii) Changing variable to $s=\tanh(x)/\tanh(x_*)$ ($dx=\frac{\eta_*}{1-t_* s^2}\,ds$) gives $I_\theta=(2/\pi)a\frac{\eta_*}{x_*}\int_0^1\frac{\sqrt{(1-s^2)(1-\sigma t_* s^2)}}{1-t_* s^2}\,ds\ge(2/\pi)A\,J(t_*,1)$ with
 $$J(t,1)=\frac{\sqrt t}{\mathrm{artanh}\sqrt t}\int_0^1\sqrt{\frac{1-s^2}{1-ts^2}}\,ds,$$
 and the certificate bounds $J$ below by $0.721655$ for $t\le\tfrac13$ and by $0.763816$ for $t\le\tfrac18$, on $1024\times65536$ slabs. $\square$
 
@@ -402,7 +404,7 @@ since the certificate (`code/polya_4d_tv_cert.c`) takes $\mathcal V$ nonincreasi
 
 *Step 2.* Parametrize the separation constant by $L=C(1-u+s/u)$, $C=\gamma^2$. The radial integrand factors as $\Phi-L=C(x-p)(x-q)/(x-1)$ in the variable $x=\cosh^2\mu$, which gives $-J'(L)=S/(2\pi\gamma\sqrt q)$, and the angular side gives the analogous expression with $2K$. Hence $i'=-2K/S=-r(u)$ along the row, and $V_\nu\le\int(r_u)_+\,du$ over the range of $u$ swept by $[\delta,N_\nu+\delta]$, which lies in $(t^2,1)$; the cells start at $y=\delta>0$, so $r$ is finite there.
 
-*Step 3.* Differentiate: $K_u=w(\mathcal J-K)$ and $S_u=B-\tfrac{wc}2\int_0^Y\frac{d\mu}{c+y}$ with $B\ge0$ the boundary contribution of $Y$. If $w\ge0$, then $S_u+wS\ge0$ and $r_u\le 2w\mathcal J/S$, which is the integrand of $T_\rho$. If $w<0$, the function $F=\int_0^Yd\mu/(c+y)\big/\int_0^Yd\mu$ is nonincreasing in $Y$ with limit $F_\infty=(E-cK)/(mK)$, and this forces $r_u\le0$. Integrating gives (5.7.1). $\square$
+*Step 3.* Differentiate: $K_u=w(\mathcal J-K)$ and $S_u=B-\tfrac{wc}2\int_0^Y\frac{d\mu}{c+y}$ with $B\ge0$ the boundary contribution of $Y$. If $w\ge0$, then $S_u+wS\ge0$ and $r_u\le 2w\mathcal J/S$, which is the integrand of $T_\rho$. If $w<0$, the function $F(Y)=\int_0^Y\frac{d\mu}{c+y}\big/\int_0^Yd\mu$ is nonincreasing in $Y$, and differentiating $\int_0^\infty d\mu=2K(1-c)$ with respect to $c=1-m$ gives $\int_0^\infty\frac{d\mu}{c+y}=\frac{2(E-cK)}{mc}$, hence $F_\infty=(E-cK)/(mcK)$. Using $F(Y)\ge F_\infty$, $w<0$, and $\mathcal J-K=(cK-E)/m$ gives $\frac{K_u}{K}-\frac{S_u}{S}\le w\big(\frac{\mathcal J-K}{K}+c F(Y)\big)-\frac{B}{S}\le w\big(\frac{cK-E}{mK}+\frac{E-cK}{mK}\big)-\frac{B}{S}\le 0$, so $r_u\le0$. Integrating gives (5.7.1). $\square$
 
 *Remark.* The corresponding step in [Per26] used a positivity $P_u\ge0$ that fails in four dimensions, for example at $\rho=0.98$, $t=0.01$, $u=0.025$; Step 3 avoids it. A high precision grid of $9\times8\times79$ points found no violation of (5.7.1); the proof above does not rely on it.
 
@@ -469,7 +471,7 @@ with $D_\nu$ and $V_\nu$ as in (5.1). In particular (5.1) holds.
 
 *Proof.* By Corollary 5.9a, $n_3(\nu)=\sum_ln_{\mathrm{rad}}(\nu,l)\le\sum_{l\ge0}\lfloor j(s_l)+c_\nu\rfloor$. As $j\ge0$, $\lfloor j(s_l)+c_\nu\rfloor=\#\{n\ge1:j(s_l)\ge n-c_\nu\}$, and $n-c_\nu>0$. Since $j$ is continuous, nonincreasing, equal to $J_0$ on $(-\infty,0]$ and to $0$ on $[I_{\max},\infty)$, for $0<y\le J_0$ the set $\{s:j(s)\ge y\}$ is $(-\infty,i_\nu(y)]$ with $0\le i_\nu(y)\le I_{\max}$, and for $y>J_0$ it is empty. Exchanging the two finite sums,
 $$n_3(\nu)\le\sum_{n=1}^{N_\nu}\#\{l\ge0:\ l+\tfrac12-\varepsilon_a(\nu)\le i_\nu(n-c_\nu)\},$$
-and each count is at most $i_\nu(n-c_\nu)+\tfrac12+\varepsilon_a(\nu)$. This is the first inequality. For the second, the node $n-c_\nu$ is the midpoint of the cell $[n-1+\delta_\nu,n+\delta_\nu]$, and the cells $n=1,\dots,N_\nu$ tile $[\delta_\nu,N_\nu+\delta_\nu]$. On each cell Lemma 5.3(a) gives $i_\nu(m)-\int_{\mathrm{cell}}i_\nu\le\tfrac18\mathrm{Var}^-(i_\nu';\mathrm{cell})$ whenever $i_\nu'$ has bounded variation there (otherwise the right side is $+\infty$). Summing and using
+and each count is at most $i_\nu(n-c_\nu)+\tfrac12+\varepsilon_a(\nu)$. This is the first inequality. For the second, the node $n-c_\nu$ is the midpoint of the cell $[n-1+\delta_\nu,n+\delta_\nu]$, and the cells $n=1,\dots,N_\nu$ tile $[\delta_\nu,N_\nu+\delta_\nu]$. Because $i_\nu$ is extended by $0$ above $J_0$, its derivative $i_\nu'$ jumps upward from $i_\nu'(J_0^-)<0$ to $0$ at $J_0$; this positive point mass in $i_\nu''$ adds zero negative variation. Applying the BV midpoint formula of Lemma 5.3(a) on each cell $[n-1+\delta_\nu,n+\delta_\nu]$ therefore gives $i_\nu(m)-\int_{\mathrm{cell}}i_\nu\le\tfrac18\mathrm{Var}^-(i_\nu';\mathrm{cell})$ whenever $i_\nu'$ has bounded variation there (otherwise the right side is $+\infty$). Summing and using
 $$\int_{\delta_\nu}^{N_\nu+\delta_\nu}i_\nu\le\int_0^{J_0}i_\nu-\int_0^{\delta_\nu}i_\nu,\qquad\int_0^{J_0}i_\nu=\int_0^{I_{\max}}j=A(\nu),\qquad\int_0^{\delta_\nu}i_\nu=\delta_\nu I_{\max}-D_\nu,$$
 where the middle identity is the layer cake formula and Lemma 5.9, gives the second inequality. When $N_\nu=0$ the bound reads $n_3(\nu)=0$. $\square$
 
@@ -560,12 +562,12 @@ Two panels in the plane of the shape ratio rho and the energy lambda. The left p
 
 *Constants of the tail.* On the strips $R_0=320$, $R_0^3=32768000$ and $t_0=\tfrac1{600}$, and over all strips $A_0\le689.24$, $B_0\le54.23$, $S_1\le354174.62$ and $E_0=\mathrm{err}_{\mathrm{nonbot}}(R_0)\le977519.94$. The bottom pieces $A_0+B_0+S_1$ are at most $36.1\%$ of the error. Write $\mathrm{hf2\_net}$ for the bracket of Theorem 6.1 and $\mathrm{hf2\_net2}$ for the same bracket with the bottom pieces doubled, a robustness margin that is not needed for the proof.
 
-| Certificate run | Items | Min net | Min hf2_net | Min hf2_net2 |
-|:--|--:|--:|--:|--:|
-| `hf_cert_d4`, 31 strips | 31 | 12.45706848 | 0.02941854 | 0.02636071 |
-| `hf_sub_d4`, sub strips | 992 | 0.27924194 | 0.02888968 | 0.02611282 |
-| `hf_sub_d4_c99eps`, C99 tables | 992 | 0.27924194 | 0.02888968 | 0.02611282 |
-| `needle_hf_d4`, 25 runs | 400 | 34.26227456 | 0.16565245 | 0.16368715 |
+| Certificate | Items | Min net | Min `hf2_net` | Min `hf2_net2` |
+|:-------------------------------|------:|-----------:|--------------:|---------------:|
+| `hf_cert_d4` (strips) | 31 | 12.45706848 | 0.02941854 | 0.02636071 |
+| `hf_sub_d4` (sub-strips) | 992 | 0.27924194 | 0.02888968 | 0.02611282 |
+| `hf_sub_d4_c99eps` (C99) | 992 | 0.27924194 | 0.02888968 | 0.02611282 |
+| `needle_hf_d4` (25 runs) | 400 | 34.26227456 | 0.16565245 | 0.16368715 |
 
 : Certified high-frequency margins of Theorem 6.1 across the 31 strips, 992 rational sub-strips, and 400 needle sub-strips (standalone zero-`libm` C99 certificates using `code/polya_4d5d_hf_eps_c99.h`).
 
@@ -575,7 +577,7 @@ The $25$ needle runs take $\rho_{\mathrm{lo}}$ from $\tfrac1{100}$ down to $\tfr
 
 The plane $(0,1]\times[0,\infty)$ is the union of the following regions. Each is closed by a certificate, and the verifier of Section 8 checks in exact rational arithmetic that the regions overlap.
 
-- *Faber Krahn floor (P0).* For every $\rho$ and $\lambda<20.3615$, $N_4(\lambda)<W_4(\lambda)$. By the Faber Krahn inequality the first Dirichlet eigenvalue of a domain of volume $\omega_4$ is at least that of the unit ball, $j_{1,1}^2\ge14.3977$ with $j_{1,1}$ bounded below as in [FLPS23], and by the Krahn Szegő inequality the second is at least $2^{2/4}j_{1,1}^2\ge20.3615$. So $N_4(\lambda)=0$ below the first eigenvalue, and $N_4(\lambda)\le1<3.23\le W_4(j_{1,1}^2)\le W_4(\lambda)$ between the first and $20.3615$.
+- *Faber Krahn floor (P0).* For every $\rho$ and $\lambda<20.3615$, $N_4(\lambda)\le W_4(\lambda)$ (with equality at $\lambda=0$ and strict inequality for $0<\lambda<20.3615$). By the Faber Krahn inequality the first Dirichlet eigenvalue of a domain of volume $\omega_4$ is at least that of the unit ball, $j_{1,1}^2\ge14.3977$ with $j_{1,1}$ bounded below as in [FLPS23], and by the Krahn Szegő inequality the second is at least $2^{2/4}j_{1,1}^2\ge20.3615$. So $N_4(\lambda)=0$ below the first eigenvalue, and $N_4(\lambda)\le1<3.23\le W_4(j_{1,1}^2)\le W_4(\lambda)$ between the first and $20.3615$.
 - *Near ball transfer (P1).* $E\subset B_a$, so by domain monotonicity $N_4(\lambda;E)\le N_4(a^2\lambda;B_1)$. The certificate bounds $N_4(\mu;B_1)$ above row by row with the Bessel zero bounds of [FLPS23] and checks $N_4(\mu;B_1)<\rho_t^3W_4(\mu)$ on a geometric grid of $\mu=X^2\le X_{\mathrm{cov}}^2$. For $\rho\ge\rho_t$ this gives $N_4(\lambda;E)<W_4(\lambda)$ for $\lambda\le X_{\mathrm{cov}}^2\rho_t^{3/2}=\mathrm{lam\_cov\_E}(\rho_t)$, for thirteen tiers $\rho_t\in\{0.70,0.75,\dots,0.99,0.995,0.999\}$.
 - *Needle stack (P2).* For $\rho\le\tfrac1{50}$ and $\sqrt\rho\,\lambda\le3000$. Cut $E$ by $24$ hyperplanes $x_1=\pm a s_j$, $s_j=\sin(\pi j/48)$, and impose Neumann conditions on the cuts. Each piece lies in a cylinder of length $a(s_{j+1}-s_j)$ over a three dimensional ball of radius $b\sqrt{1-s_j^2}$, with Neumann conditions on the flat ends, so its count is at most $\sum_i m_i\big(L\sqrt{\lambda-\sigma_i}/\pi+1\big)$ over the Dirichlet eigenvalues $\sigma_i$ of the cross section ball. The certificate checks that the sum over pieces is below $W_4$ on a grid of $\sqrt\rho\,\lambda$, outward in every step.
 - *Uniform needle tail (HF3).* For $\rho\le\tfrac1{50}$ and $\sqrt\rho\,\lambda\ge2992.09$; see Section 6.3.
@@ -612,18 +614,18 @@ The script `code/build_certs.sh <out> --quick` builds all twelve certifier sourc
 
 Basic arithmetic and `sqrtsd` are correctly rounded by IEEE 754 in hardware directed rounding mode. Every transcendental function used by the twelve certifiers (`exp`, `log`, `sinh`, `cosh`, `tanh`, `sin`, `cos`, `atan`, `atan2`, `atanh`, `asinh`, `acos`) is implemented in `code/iv_zerolibm.h` via range-reduced Taylor series with explicit outward-rounded analytic remainders, and every integer root (`sqrt`, `cbrt`, $d$-th root) is verified outward by integer powering. No binary links `libm.so.6` and no host `libm` trust assumption remains.
 
-| Certificate | Elementary ops in `iv_zerolibm.h` | `libm` | FMA | `-O0 == -O2` |
-|:--|:--|--:|--:|:--|
-| `prop34_osc` | `exp`, `log`, `tanh`, `atanh` series | 0 | 0 | identical |
-| `eps_c99` | `exp`, `log`, `atan`, `tanh` series | 0 | 0 | identical |
-| `tv_cert` | `exp`, `log`, `asinh` series | 0 | 0 | identical |
-| `defect_cert` | exact dyadic arithmetic and `sqrtsd` | 0 | 0 | identical |
-| `lemma37_angular_floor` | $+,-,\times,/,\sqrt{\ }$ | 0 | 0 | identical |
-| `lemma35_windows`, `lemma36_riccati` | `exp`, `tanh`, `atan`, verified $n$-th roots | 0 | 0 | identical |
-| `hf3_needle_cert` | `log`, verified cube root (`cbrt`) | 0 | 0 | identical |
-| `hf_cert`, `needle_hf_cert` | `log`, `atanh`, `sin`, `cos`, `sinh`, `cosh`, roots | 0 | 0 | identical |
-| `compact_cert` | `sin`, `cos`, `sinh`, `cosh`, `asinh`, `atan2`, roots | 0 | 0 | identical |
-| `pillars_cert` | `acos`, `sin`, verified $d$-th roots | 0 | 0 | identical |
+| Certificate | Zero-`libm` ops | `libm` | FMA | `-O0=-O2` |
+|:---------------------------------------|:----------------------------------|:------:|:------:|:---------:|
+| `prop34_osc` | `exp`, `log`, `tanh`, `atanh` series | 0 | 0 | yes |
+| `eps_c99` | `exp`, `log`, `atan`, `tanh` series | 0 | 0 | yes |
+| `tv_cert` | `exp`, `log`, `asinh` series | 0 | 0 | yes |
+| `defect_cert` | exact dyadic arithmetic and `sqrtsd` | 0 | 0 | yes |
+| `lemma37_angular_floor` | $+,-,\times,/,\sqrt{\ }$ | 0 | 0 | yes |
+| `lemma35_windows`, `lemma36_riccati` | `exp`, `tanh`, `atan`, verified $n$-th roots | 0 | 0 | yes |
+| `hf3_needle_cert` | `log`, verified cube root (`cbrt`) | 0 | 0 | yes |
+| `hf_cert`, `needle_hf_cert` | `log`, `atanh`, `sin`, `cos`, `sinh`, `cosh`, roots | 0 | 0 | yes |
+| `compact_cert` | `sin`, `cos`, `sinh`, `cosh`, `asinh`, `atan2`, roots | 0 | 0 | yes |
+| `pillars_cert` | `acos`, `sin`, verified $d$-th roots | 0 | 0 | yes |
 
 : Standalone zero-`libm` verification summary across all twelve C99 certifiers (`code/c99_zerolibm_cert.json`).
 
